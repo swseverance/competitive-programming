@@ -1,0 +1,18 @@
+#!/bin/bash
+
+if [ "$1" == "cpp" ]; then
+  if [ "$2" == "debug" ]; then
+    g++ -std=c++17 -o main.out main.cpp && ./main.out < input.txt
+  else
+    g++ -std=c++17 -o main.out main.cpp && ./main.out < input.txt > actual.txt
+    npm test
+  fi
+elif [ "$1" == "js" ]; then
+  if [ "$2" == "debug" ]; then
+    node index.js < input.txt
+  else
+    node index.js < input.txt > actual.txt
+    npm test
+  fi
+fi
+

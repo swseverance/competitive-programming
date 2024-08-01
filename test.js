@@ -8,10 +8,11 @@ const readFile = (filename) =>
     .map((line) => line.trim());
 
 const actual = readFile("./actual.txt");
-const expected = readFile("./expected.txt");
+const expected = readFile("./output.txt");
 
 for (let i = 0; i < Math.max(actual.length, expected.length); ++i) {
   test(`Line ${i + 1}`, () => {
     expect(actual[i]).toEqual(expected[i]);
   });
 }
+
