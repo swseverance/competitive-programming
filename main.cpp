@@ -30,20 +30,11 @@ int sum_range(int from, int to) {
 }
 
 void solve() {
-  int n, k;
-  cin >> n >> k;
-  vector<int> p(n);
-  for (int i = 0; i < n; ++i)
-    cin >> p[i];
-  int num = 1;
-  int len = 0;
-  for (int el : p) {
-    if (el == num) {
-      ++num;
-      ++len;
-    }
-  }
-  cout << ceil(n - len, k) << '\n';
+  int n;
+  cin >> n;
+  string s;
+  cin >> s;
+  cout << 1 << '\n';
 }
 
 int32_t main() {

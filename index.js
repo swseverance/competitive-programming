@@ -1,7 +1,35 @@
 "use strict";
 
 function solve() {
- 
+  const [n, m] = getNums(2);
+  const a = getNums(n);
+  const leftToRight = [0];
+  for (let i = 1; i < n; ++i) {
+    if (a[i] < a[i - 1]) {
+      leftToRight.push(leftToRight.at(-1) + a[i - 1] - a[i]);
+    } else {
+      leftToRight.push(leftToRight.at(-1));
+    }
+  }
+  const rightToLeft = [0];
+  for (let i = n - 2; i >= 0; --i) {
+    if (a[i] < a[i + 1]) {
+      rightToLeft.push(rightToLeft.at(-1) + a[i + 1] - a[i]);
+    } else {
+      rightToLeft.push(rightToLeft.at(-1));
+    }
+  }
+  rightToLeft.reverse();
+  for (let i = 0; i < m; ++i) {
+    let [s, t] = getNums(2);
+    --s;
+    --t;
+    if (s < t) {
+      console.log(leftToRight[t] - leftToRight[s]);
+    } else {
+      console.log(rightToLeft[t] - rightToLeft[s]);
+    }
+  }
 }
 
 process.stdin.resume();
@@ -43,9 +71,13 @@ function getInts(n) {
 }
 
 function main() {
-  let numTests = getNum();
+  let numTests = 1; // getNum();
 
   while (numTests--) solve();
+}
+
+function nonDecreasing(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 Array.prototype.at = function (index) {
@@ -94,4 +126,28 @@ Array.prototype.upperbound = function (value) {
   }
 
   return index;
+};
+
+Array.prototype.count = function (e) {
+  let count = 0;
+
+  for (let i = 0; i < this.length; ++i) {
+    if (this[i] === e) {
+      ++count;
+    }
+  }
+
+  return count;
+};
+
+String.prototype.count = function (e) {
+  let count = 0;
+
+  for (let i = 0; i < this.length; ++i) {
+    if (this[i] === e) {
+      ++count;
+    }
+  }
+
+  return count;
 };
