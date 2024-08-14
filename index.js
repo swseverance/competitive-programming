@@ -1,35 +1,31 @@
 "use strict";
 
 function solve() {
-  const [n, m] = getNums(2);
-  const a = getNums(n);
-  const leftToRight = [0];
-  for (let i = 1; i < n; ++i) {
-    if (a[i] < a[i - 1]) {
-      leftToRight.push(leftToRight.at(-1) + a[i - 1] - a[i]);
-    } else {
-      leftToRight.push(leftToRight.at(-1));
+  let n = getNum();
+  const a = new Array(32).fill(0);
+  let index = 0;
+  while (n) {
+    if (n & 1) a[index] = 1;
+    ++index;
+    n >>= 1;
+  }
+  for (let i = 0; i < a.length - 1; ++i) {
+    if (a[i] === 1) {
+      let j = i + 1;
+      while (j < a.length - 1 && a[j] === 1)
+        ++j;
+      if (j === i + 1)
+        continue;
+      a[i] = -1;
+      a[j] = 1;
+      for (let k = i + 1; k < j; ++k)
+        a[k] = 0;
     }
   }
-  const rightToLeft = [0];
-  for (let i = n - 2; i >= 0; --i) {
-    if (a[i] < a[i + 1]) {
-      rightToLeft.push(rightToLeft.at(-1) + a[i + 1] - a[i]);
-    } else {
-      rightToLeft.push(rightToLeft.at(-1));
-    }
-  }
-  rightToLeft.reverse();
-  for (let i = 0; i < m; ++i) {
-    let [s, t] = getNums(2);
-    --s;
-    --t;
-    if (s < t) {
-      console.log(leftToRight[t] - leftToRight[s]);
-    } else {
-      console.log(rightToLeft[t] - rightToLeft[s]);
-    }
-  }
+  while (a.length && a.at(-1) === 0)
+    a.pop();
+  console.log(a.length);
+  a.print();
 }
 
 process.stdin.resume();
@@ -71,7 +67,7 @@ function getInts(n) {
 }
 
 function main() {
-  let numTests = 1; // getNum();
+  let numTests = getNum();
 
   while (numTests--) solve();
 }
@@ -138,6 +134,18 @@ Array.prototype.count = function (e) {
   }
 
   return count;
+};
+
+Array.prototype.swap = function (i, j) {
+  const value = this[i];
+  this[i] = this[j];
+  this[j] = value;
+};
+
+Array.prototype.sum = function () {
+  let sum = 0;
+  for (let i = 0; i < this.length; ++i) sum += this[i];
+  return sum;
 };
 
 String.prototype.count = function (e) {

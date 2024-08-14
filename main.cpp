@@ -30,11 +30,7 @@ int sum_range(int from, int to) {
 }
 
 void solve() {
-  int n;
-  cin >> n;
-  string s;
-  cin >> s;
-  cout << 1 << '\n';
+  
 }
 
 int32_t main() {

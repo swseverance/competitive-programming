@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <script>
+      const n = 5;
+      const m = 5;
+      const size = 4;
+
+      const grid = Array.from(
+        {
+          length: n,
+        },
+        () =>
+          Array.from(
+            {
+              length: m,
+            },
+            () => 0
+          )
+      );
+
+      for (let i = 0; i < n; ++i) {
+        for (let j = 0; j < m; ++j) {
+          if (i + size - 1 < n && j + size - 1 < m) {
+            for (let r = 0; r < size; ++r) {
+              for (let s = 0; s < size; ++s) {
+                grid[i + r][j + s]++;
+              }
+            }
+          }
+        }
+      }
+
+      console.log(grid);
+
+      const grid2 = Array.from(
+        {
+          length: n,
+        },
+        () =>
+          Array.from(
+            {
+              length: m,
+            },
+            () => 0
+          )
+      );
+
+      for (let i = 0; i < n; ++i) {
+        for (let j = 0; j < m; ++j) {
+          let row = i + 1;
+          let col = j + 1;
+          row = Math.min(size, row, n - row + 1);
+          col = Math.min(size, col, m - col + 1);
+          grid2[i][j] = Math.min(row * col, size * size);
+        }
+      }
+
+      console.log(grid2);
+    </script>
+  </body>
+</html>
