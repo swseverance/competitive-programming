@@ -1,31 +1,7 @@
 "use strict";
 
 function solve() {
-  let n = getNum();
-  const a = new Array(32).fill(0);
-  let index = 0;
-  while (n) {
-    if (n & 1) a[index] = 1;
-    ++index;
-    n >>= 1;
-  }
-  for (let i = 0; i < a.length - 1; ++i) {
-    if (a[i] === 1) {
-      let j = i + 1;
-      while (j < a.length - 1 && a[j] === 1)
-        ++j;
-      if (j === i + 1)
-        continue;
-      a[i] = -1;
-      a[j] = 1;
-      for (let k = i + 1; k < j; ++k)
-        a[k] = 0;
-    }
-  }
-  while (a.length && a.at(-1) === 0)
-    a.pop();
-  console.log(a.length);
-  a.print();
+  
 }
 
 process.stdin.resume();
