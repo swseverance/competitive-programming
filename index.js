@@ -1,7 +1,14 @@
 "use strict";
 
 function solve() {
-  
+  const n = getNum();
+  const a = getNums(n);
+  a.sort(nonDecreasing);
+  let res = 0;
+  for (let i = 0, j = n - 1; i < j; ++i, --j) {
+    res += a[j] - a[i];
+  }
+  console.log(res);
 }
 
 process.stdin.resume();
