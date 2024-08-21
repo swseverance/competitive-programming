@@ -2,13 +2,23 @@
 
 function solve() {
   const n = getNum();
-  const a = getNums(n);
-  a.sort(nonDecreasing);
-  let res = 0;
-  for (let i = 0, j = n - 1; i < j; ++i, --j) {
-    res += a[j] - a[i];
+  const k = getNums(n);
+
+  let leastCommonMultiple = 1;
+
+  for (const el of k) {
+    leastCommonMultiple = lcm(leastCommonMultiple, el);
   }
-  console.log(res);
+
+  const amounts = new Array(n);
+
+  for (let i = 0; i < n; ++i)
+    amounts[i] = leastCommonMultiple / k[i];
+  
+  if (amounts.sum() >= leastCommonMultiple)
+    console.log(-1);
+  else
+    amounts.print()
 }
 
 process.stdin.resume();
@@ -22,7 +32,9 @@ process.stdin.on("data", (data) => (input += data));
 process.stdin.on("end", () => {
   input = input.trim().split(/\s+/);
 
-  main();
+  let numTests = getNum();
+
+  while (numTests--) solve();
 });
 
 function getNum() {
@@ -49,14 +61,21 @@ function getInts(n) {
   return Array.from({ length: n }, getInt);
 }
 
-function main() {
-  let numTests = getNum();
-
-  while (numTests--) solve();
-}
-
 function nonDecreasing(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function gcd(a, b) {
+  while (b != 0) {
+    const tmp = a % b;
+    a = b;
+    b = tmp;
+  }
+  return a;
+}
+
+function lcm(a, b) {
+  return (a * b) / gcd(a, b);
 }
 
 Array.prototype.at = function (index) {

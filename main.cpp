@@ -6,6 +6,19 @@
 
 using namespace std;
 
+int gcd(int a, int b) {
+    while (b != 0) {
+        int tmp = a % b;
+        a = b;
+        b = tmp;
+    }
+    return a;
+}
+
+int lcm(int a, int b) {
+    return a * b / gcd(a, b);
+}
+
 int modpow(int base, int exponent, int modulus) {
   if (modulus == 1)
     return 0;
@@ -30,17 +43,12 @@ int sum_range(int from, int to) {
 }
 
 void solve() {
-  string s;
-  cin >> s;
-  string t;
-  cin >> t;
-  for (int i = 0; i < s.size(); ++i) {
-    if (i % 2 == 0 && (s.size() - i - 1) % 2 == 0 && s[i] == t[0])  {
-      cout << "YES" << '\n';
-      return;
-    }
-  }
-  cout << "NO" << '\n';
+  int n;
+  cin >> n;
+  vector<int> k(n);
+  for (int i = 0; i < n; ++i)
+    cin >> k[i];
+  
 }
 
 int32_t main() {
