@@ -1,24 +1,7 @@
 "use strict";
 
 function solve() {
-  const n = getNum();
-  const k = getNums(n);
-
-  let leastCommonMultiple = 1;
-
-  for (const el of k) {
-    leastCommonMultiple = lcm(leastCommonMultiple, el);
-  }
-
-  const amounts = new Array(n);
-
-  for (let i = 0; i < n; ++i)
-    amounts[i] = leastCommonMultiple / k[i];
   
-  if (amounts.sum() >= leastCommonMultiple)
-    console.log(-1);
-  else
-    amounts.print()
 }
 
 process.stdin.resume();
@@ -66,7 +49,7 @@ function nonDecreasing(a, b) {
 }
 
 function gcd(a, b) {
-  while (b != 0) {
+  while (b) {
     const tmp = a % b;
     a = b;
     b = tmp;
@@ -142,6 +125,7 @@ Array.prototype.swap = function (i, j) {
   const value = this[i];
   this[i] = this[j];
   this[j] = value;
+  return this;
 };
 
 Array.prototype.sum = function () {
