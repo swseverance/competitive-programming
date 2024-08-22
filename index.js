@@ -1,27 +1,7 @@
 "use strict";
 
 function solve() {
-  const n = getNum();
-  const s = getStr();
-  const counts = new Array(26).fill(0);
-  for (let i = 0; i < n; ++i) {
-    ++counts[s.charCodeAt(i) - 97];
-  }
-  const pq = new PriorityQueue((a, b) => b - a);
-  for (const count of counts) {
-    if (count) {
-      pq.enqueue(count);
-    }
-  }
-  while (pq.size() > 1) {
-    let first = pq.dequeue();
-    let second = pq.dequeue();
-    --first;
-    --second;
-    if (first) pq.enqueue(first);
-    if (second) pq.enqueue(second);
-  }
-  console.log(pq.isEmpty() ? 0 : pq.front());
+
 }
 
 process.stdin.resume();
@@ -447,20 +427,12 @@ PriorityQueue.prototype.back = function () {
   return this._heap.leaf();
 };
 
-PriorityQueue.prototype.enqueue = function (value) {
+PriorityQueue.prototype.push = function (value) {
   return this._heap.insert(value);
 };
 
-PriorityQueue.prototype.push = function (value) {
-  return this.enqueue(value);
-};
-
-PriorityQueue.prototype.dequeue = function () {
-  return this._heap.extractRoot();
-};
-
 PriorityQueue.prototype.pop = function () {
-  return this.dequeue();
+  return this._heap.extractRoot();
 };
 
 PriorityQueue.prototype.remove = function (cb) {
@@ -497,4 +469,60 @@ PriorityQueue.prototype.clear = function () {
 
 PriorityQueue.prototype.toArray = function () {
   return this._heap.clone().sort().reverse();
+};
+
+function Queue(elements) {
+  this._elements = Array.isArray(elements) ? elements : [];
+  this._offset = 0;
+}
+
+Queue.prototype.push = function (element) {
+  this._elements.push(element);
+  return this;
+};
+
+Queue.prototype.pop = function () {
+  if (this.size() === 0) return null;
+
+  const first = this.front();
+  this._offset += 1;
+
+  if (this._offset * 2 < this._elements.length) return first;
+
+  this._elements = this._elements.slice(this._offset);
+  this._offset = 0;
+  return first;
+};
+
+Queue.prototype.front = function () {
+  return this.size() > 0 ? this._elements[this._offset] : null;
+};
+
+Queue.prototype.back = function () {
+  return this.size() > 0 ? this._elements[this._elements.length - 1] : null;
+};
+
+Queue.prototype.size = function () {
+  return this._elements.length - this._offset;
+};
+
+Queue.prototype.isEmpty = function () {
+  return this.size() === 0;
+};
+
+Queue.prototype.toArray = function () {
+  return this._elements.slice(this._offset);
+};
+
+Queue.prototype.clear = function () {
+  this._elements = [];
+  this._offset = 0;
+};
+
+Queue.prototype.clone = function () {
+  return new Queue(this._elements.slice(this._offset));
+};
+
+Queue.fromArray = function (elements) {
+  return new Queue(elements);
 };
