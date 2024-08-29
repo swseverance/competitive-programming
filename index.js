@@ -20,6 +20,8 @@ process.stdin.on("end", () => {
   while (numTests--) solve();
 });
 
+var MAX_BIG_INT = BigInt("9223372036854775807");
+
 function getNum() {
   return parseFloat(input[i++]);
 }
@@ -59,6 +61,34 @@ function gcd(a, b) {
 
 function lcm(a, b) {
   return (a * b) / gcd(a, b);
+}
+
+function min(a, b) {
+  return a < b ? a : b;
+}
+
+function max(a, b) {
+  return a > b ? a : b;
+}
+
+function ceil(a, b) {
+  return (a + b - 1n) / b;
+}
+
+function divisors(n) {
+  const res = [];
+
+  for (let i = 1; i * i <= n; ++i) {
+    if (n % i === 0) {
+      const j = n / i;
+      res.push(i);
+      if (j !== i) res.push(j);
+    }
+  }
+
+  res.sort(nonDecreasing);
+
+  return res;
 }
 
 Array.prototype.at = function (index) {
