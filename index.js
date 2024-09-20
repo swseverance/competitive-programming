@@ -1,7 +1,15 @@
 "use strict";
 
 function solve() {
-
+  let n = getNum();
+  let a = getInts(n);
+  let last = a.pop();
+  while (a.length >= 2) {
+    let first = a.pop();
+    let second = a.pop();
+    a.push(first - second);
+  }
+  (last - a.pop()).print()
 }
 
 process.stdin.resume();
@@ -10,9 +18,11 @@ process.stdin.setEncoding("utf-8");
 let input = "";
 let i = 0;
 
-process.stdin.on("data", (data) => (input += data));
+process.stdin.on("data", function (data) {
+  input += data;
+});
 
-process.stdin.on("end", () => {
+process.stdin.on("end", function () {
   input = input.trim().split(/\s+/);
 
   let numTests = getNum();
@@ -20,7 +30,9 @@ process.stdin.on("end", () => {
   while (numTests--) solve();
 });
 
-var MAX_BIG_INT = BigInt("9223372036854775807");
+var MOD = 1000000007n;
+var MAX_BIG_INT = 9223372036854775807n;
+var MIN_BIG_INT = -9223372036854775807n;
 
 function getNum() {
   return parseFloat(input[i++]);
@@ -51,7 +63,7 @@ function nonDecreasing(a, b) {
 }
 
 function gcd(a, b) {
-  while (b) {
+  while (b !== 0n) {
     const tmp = a % b;
     a = b;
     b = tmp;
@@ -63,23 +75,47 @@ function lcm(a, b) {
   return (a * b) / gcd(a, b);
 }
 
-function min(a, b) {
-  return a < b ? a : b;
+function min(...args) {
+  let minimum = args[0];
+  for (let i = 1; i < args.length; ++i) {
+    if (args[i] < minimum) minimum = args[i];
+  }
+  return minimum;
 }
 
-function max(a, b) {
-  return a > b ? a : b;
+function max(...args) {
+  let maximum = args[0];
+  for (let i = 1; i < args.length; ++i) {
+    if (args[i] > maximum) maximum = args[i];
+  }
+  return maximum;
 }
 
 function ceil(a, b) {
   return (a + b - 1n) / b;
 }
 
-function divisors(n) {
+function abs(a) {
+  if (a === 0n || a === -0n) return 0n;
+  return a > 0n ? a : -a;
+}
+
+function sumRange(from, to) {
+  return (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
+}
+
+function binpow(a, b) {
+  if (b === 0n) return 1n;
+  let res = binpow(a, b / 2n);
+  if (b % 2n === 1n) return res * res * a;
+  else return res * res;
+}
+
+function getDivisors(n) {
   const res = [];
 
-  for (let i = 1; i * i <= n; ++i) {
-    if (n % i === 0) {
+  for (let i = 1n; i * i <= n; ++i) {
+    if (n % i === 0n) {
       const j = n / i;
       res.push(i);
       if (j !== i) res.push(j);
@@ -91,12 +127,31 @@ function divisors(n) {
   return res;
 }
 
-Array.prototype.at = function (index) {
-  if (index >= 0) {
-    return this[index];
-  } else {
-    return this[this.length + index];
+Array.prototype.min = function () {
+  let minimum = this[0];
+
+  for (let i = 1; i < this.length; ++i) minimum = min(minimum, this[i]);
+
+  return minimum;
+};
+
+Array.prototype.max = function () {
+  let maximum = this[0];
+
+  for (let i = 1; i < this.length; ++i) maximum = max(maximum, this[i]);
+
+  return maximum;
+};
+
+Array.prototype.isSorted = function () {
+  for (let i = 1; i < this.length; ++i) {
+    if (this[i] < this[i - 1]) return false;
   }
+  return true;
+};
+
+Array.prototype.back = function () {
+  return this[this.length - 1];
 };
 
 Array.prototype.print = function () {
@@ -140,7 +195,7 @@ Array.prototype.upperbound = function (value) {
 };
 
 Array.prototype.count = function (e) {
-  let count = 0;
+  let count = 0n;
 
   for (let i = 0; i < this.length; ++i) {
     if (this[i] === e) {
@@ -159,13 +214,31 @@ Array.prototype.swap = function (i, j) {
 };
 
 Array.prototype.sum = function () {
-  let sum = 0;
+  let sum = 0n;
   for (let i = 0; i < this.length; ++i) sum += this[i];
   return sum;
 };
 
+// use when working with negatives
+Number.prototype.mod = function (n) {
+  return ((this % n) + n) % n;
+};
+
+Number.prototype.print = function () {
+  console.log(this);
+};
+
+// use when working with negatives
+BigInt.prototype.mod = function (n) {
+  return ((this % n) + n) % n;
+};
+
+BigInt.prototype.print = function () {
+  console.log(this.toString());
+};
+
 String.prototype.count = function (e) {
-  let count = 0;
+  let count = 0n;
 
   for (let i = 0; i < this.length; ++i) {
     if (this[i] === e) {
@@ -174,6 +247,10 @@ String.prototype.count = function (e) {
   }
 
   return count;
+};
+
+String.prototype.print = function () {
+  console.log(this);
 };
 
 function Heap(compare, _values, _leaf) {
