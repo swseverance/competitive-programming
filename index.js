@@ -1,15 +1,7 @@
 "use strict";
 
 function solve() {
-  let n = getNum();
-  let a = getInts(n);
-  let last = a.pop();
-  while (a.length >= 2) {
-    let first = a.pop();
-    let second = a.pop();
-    a.push(first - second);
-  }
-  (last - a.pop()).print()
+  
 }
 
 process.stdin.resume();
