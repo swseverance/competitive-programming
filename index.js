@@ -1,7 +1,37 @@
 "use strict";
 
 function solve() {
-  
+  let n = getNum();
+  let a = getInts(n);
+  let s = [];
+  for (let i = 0; i < n; ++i) {
+    let sum = a[i];
+    let count = 1n;
+    while (!s.empty() && s.back()[0] >= (sum / count)) {
+      sum += s.back()[0] * s.back()[1];
+      count += s.back()[1];
+      s.pop();
+    }
+    let currValue = sum / count;
+    let nextValue = currValue + 1n;
+    let currCount = count;
+    let nextCount = 0n;
+    let remainder = sum % count;
+    currCount -= remainder;
+    nextCount += remainder;
+    s.push([ currValue, currCount ]);
+    if (nextCount)
+      s.push([nextValue, nextCount])
+  }
+  let minimum = MAX_BIG_INT;
+  let maximum = MIN_BIG_INT;
+  for (let i = 0; i < s.length; ++i) {
+    minimum = min(minimum, s[i][0]);
+    maximum = max(maximum, s[i][0]);
+  }
+  let ans = maximum - minimum;
+  ans.print();
+  s.print();
 }
 
 process.stdin.resume();
@@ -144,6 +174,14 @@ Array.prototype.isSorted = function () {
 
 Array.prototype.back = function () {
   return this[this.length - 1];
+};
+
+Array.prototype.top = function () {
+  return this[this.length - 1];
+};
+
+Array.prototype.empty = function () {
+  return this.length === 0;
 };
 
 Array.prototype.print = function () {
@@ -520,10 +558,6 @@ PriorityQueue.fromArray = function (values, compare) {
 
 PriorityQueue.prototype.front = function () {
   return this._heap.root();
-};
-
-PriorityQueue.prototype.back = function () {
-  return this._heap.leaf();
 };
 
 PriorityQueue.prototype.push = function (value) {
