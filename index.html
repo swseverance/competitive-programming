@@ -7,24 +7,18 @@
   </head>
   <body>
     <script>
-      function gcd(a, b) {
-  while (b !== 0) {
-    const tmp = a % b;
-    a = b;
-    b = tmp;
+      function choose(n, k) {
+  if (k > n) return 0n;
+  if (k === 0n || k === n) return 1n;
+  
+  let result = 1n;
+  for (let i = 1n; i <= k; i++) {
+    result *= (n - i + 1n);
+    result /= i;
   }
-  return a;
+  return result;
 }
 
-function lcm(a, b) {
-  return (a * b) / gcd(a, b);
-}
-
-let num = 14;
-
-for (let i = 1; i <= Math.floor(num / 2); ++i) {
-  console.log(i, num - i, lcm(i, num - i))
-}
     </script>
   </body>
 </html>

@@ -1,52 +1,82 @@
 "use strict";
 
-const it = require("readline")
-  .createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  })
-  [Symbol.asyncIterator]();
+function solve() {
+  let n = getNum();
+  let k = getInt();
+  let a = getInts(n);
+  let zeroes = a.count(0n);
+  let ones = a.count(1n);
+  let ans = 0n;
+  for (let i = ceil(k, 2n); i <= k; ++i) {
+    let j = k - i;
+    let one = choose(ones, i) % MOD;
+    let two =  choose(zeroes, j) % MOD;
+    let three = one * two % MOD;
+    ans += three;
+    ans %= MOD;
+  }
+  console.log(ans.toString());
+}
 
-async function solve() {
-  let n = await getNum();
+function choose(n, k) {
+  if (k > n) return 0n;
+
+  if (k === 0n || k === n) return 1n;
   
-  console.log(n + 1);
+  let result = 1n;
+  
+  for (let i = 1n; i <= k; i++) {
+    result *= (n - i + 1n);
+    result /= i;
+  }
+
+  return result;
 }
 
-(async function main() {
-  let numTests = await getNum();
+process.stdin.resume();
+process.stdin.setEncoding("utf-8");
 
-  while (numTests--) await solve();
-})();
+let input = "";
+let i = 0;
 
-async function getNum() {
-  let { value } = await it.next();
-  return Number(value);
+process.stdin.on("data", function (data) {
+  input += data;
+});
+
+process.stdin.on("end", function () {
+  input = input.trim().split(/\s+/);
+
+  let numTests = getNum();
+
+  while (numTests--) solve();
+});
+
+var MOD = 1000000007n;
+var MAX_BIG_INT = 9223372036854775807n;
+var MIN_BIG_INT = -9223372036854775807n;
+
+function getNum() {
+  return parseFloat(input[i++]);
 }
 
-async function getInt() {
-  let { value } = await it.next();
-  return BigInt(value);
+function getStr() {
+  return input[i++];
 }
 
-async function getStr() {
-  let { value } = await it.next();
-  return value;
+function getInt() {
+  return BigInt(input[i++]);
 }
 
-async function getNums() {
-  let { value } = await it.next();
-  return value.split(/\s+/).map((s) => Number(s));
+function getNums(n) {
+  return Array.from({ length: n }, getNum);
 }
 
-async function getInts() {
-  let { value } = await it.next();
-  return value.split(/\s+/).map((s) => BitInt(s));
+function getStrs(n) {
+  return Array.from({ length: n }, getStr);
 }
 
-async function getStrs() {
-  let { value } = await it.next();
-  return value.split(/\s+/);
+function getInts(n) {
+  return Array.from({ length: n }, getInt);
 }
 
 function nonDecreasing(a, b) {
@@ -92,7 +122,6 @@ function abs(a) {
 }
 
 function sumRange(from, to) {
-  if (from > to) throw new Error(`sumRange(${from}, ${to})`);
   return (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
 }
 
@@ -103,7 +132,7 @@ function binpow(a, b) {
   else return res * res;
 }
 
-function divisors(n) {
+function getDivisors(n) {
   const res = [];
 
   for (let i = 1n; i * i <= n; ++i) {
@@ -117,18 +146,6 @@ function divisors(n) {
   res.sort(nonDecreasing);
 
   return res;
-}
-
-function mex(a) {
-  let map = {};
-
-  for (let i = 0; i < a.length; ++i) map[a[i]] = true;
-
-  let mex = 0;
-
-  while (map[mex] === true) ++mex;
-
-  return BigInt(mex);
 }
 
 Array.prototype.min = function () {
@@ -164,6 +181,10 @@ Array.prototype.top = function () {
 
 Array.prototype.empty = function () {
   return this.length === 0;
+};
+
+Array.prototype.print = function () {
+  console.log(this.join(" "));
 };
 
 // index of first element greater than or equal to `value`
@@ -232,9 +253,17 @@ Number.prototype.mod = function (n) {
   return ((this % n) + n) % n;
 };
 
+Number.prototype.print = function () {
+  console.log(this);
+};
+
 // use when working with negatives
 BigInt.prototype.mod = function (n) {
   return ((this % n) + n) % n;
+};
+
+BigInt.prototype.print = function () {
+  console.log(this.toString());
 };
 
 String.prototype.count = function (e) {
@@ -247,6 +276,10 @@ String.prototype.count = function (e) {
   }
 
   return count;
+};
+
+String.prototype.print = function () {
+  console.log(this);
 };
 
 function Heap(compare, _values, _leaf) {
