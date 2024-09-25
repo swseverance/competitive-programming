@@ -9,6 +9,7 @@ const it = require("readline")
 
 async function solve() {
   let n = await getNum();
+  
   console.log(n + 1);
 }
 
@@ -165,10 +166,6 @@ Array.prototype.empty = function () {
   return this.length === 0;
 };
 
-Array.prototype.print = function () {
-  console.log(this.join(" "));
-};
-
 // index of first element greater than or equal to `value`
 Array.prototype.lowerbound = function (value) {
   let index = this.length;
@@ -235,17 +232,9 @@ Number.prototype.mod = function (n) {
   return ((this % n) + n) % n;
 };
 
-Number.prototype.print = function () {
-  console.log(this);
-};
-
 // use when working with negatives
 BigInt.prototype.mod = function (n) {
   return ((this % n) + n) % n;
-};
-
-BigInt.prototype.print = function () {
-  console.log(this.toString());
 };
 
 String.prototype.count = function (e) {
@@ -258,10 +247,6 @@ String.prototype.count = function (e) {
   }
 
   return count;
-};
-
-String.prototype.print = function () {
-  console.log(this);
 };
 
 function Heap(compare, _values, _leaf) {
