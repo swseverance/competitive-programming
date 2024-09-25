@@ -1,83 +1,51 @@
 "use strict";
 
-function solve() {
-  let n = getNum();
-  let a = getInts(n);
-  let s = [];
-  for (let i = 0; i < n; ++i) {
-    let sum = a[i];
-    let count = 1n;
-    while (!s.empty() && s.back()[0] >= (sum / count)) {
-      sum += s.back()[0] * s.back()[1];
-      count += s.back()[1];
-      s.pop();
-    }
-    let currValue = sum / count;
-    let nextValue = currValue + 1n;
-    let currCount = count;
-    let nextCount = 0n;
-    let remainder = sum % count;
-    currCount -= remainder;
-    nextCount += remainder;
-    s.push([ currValue, currCount ]);
-    if (nextCount)
-      s.push([nextValue, nextCount])
-  }
-  let minimum = MAX_BIG_INT;
-  let maximum = MIN_BIG_INT;
-  for (let i = 0; i < s.length; ++i) {
-    minimum = min(minimum, s[i][0]);
-    maximum = max(maximum, s[i][0]);
-  }
-  let ans = maximum - minimum;
-  ans.print();
-  s.print();
+const it = require("readline")
+  .createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  })
+  [Symbol.asyncIterator]();
+
+async function solve() {
+  let n = await getNum();
+  console.log(n + 1);
 }
 
-process.stdin.resume();
-process.stdin.setEncoding("utf-8");
+(async function main() {
+  let numTests = await getNum();
 
-let input = "";
-let i = 0;
+  while (numTests--) await solve();
+})();
 
-process.stdin.on("data", function (data) {
-  input += data;
-});
-
-process.stdin.on("end", function () {
-  input = input.trim().split(/\s+/);
-
-  let numTests = getNum();
-
-  while (numTests--) solve();
-});
-
-var MOD = 1000000007n;
-var MAX_BIG_INT = 9223372036854775807n;
-var MIN_BIG_INT = -9223372036854775807n;
-
-function getNum() {
-  return parseFloat(input[i++]);
+async function getNum() {
+  let { value } = await it.next();
+  return Number(value);
 }
 
-function getStr() {
-  return input[i++];
+async function getInt() {
+  let { value } = await it.next();
+  return BigInt(value);
 }
 
-function getInt() {
-  return BigInt(input[i++]);
+async function getStr() {
+  let { value } = await it.next();
+  return value;
 }
 
-function getNums(n) {
-  return Array.from({ length: n }, getNum);
+async function getNums() {
+  let { value } = await it.next();
+  return value.split(/\s+/).map((s) => Number(s));
 }
 
-function getStrs(n) {
-  return Array.from({ length: n }, getStr);
+async function getInts() {
+  let { value } = await it.next();
+  return value.split(/\s+/).map((s) => BitInt(s));
 }
 
-function getInts(n) {
-  return Array.from({ length: n }, getInt);
+async function getStrs() {
+  let { value } = await it.next();
+  return value.split(/\s+/);
 }
 
 function nonDecreasing(a, b) {
@@ -123,6 +91,7 @@ function abs(a) {
 }
 
 function sumRange(from, to) {
+  if (from > to) throw new Error(`sumRange(${from}, ${to})`);
   return (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
 }
 
@@ -133,7 +102,7 @@ function binpow(a, b) {
   else return res * res;
 }
 
-function getDivisors(n) {
+function divisors(n) {
   const res = [];
 
   for (let i = 1n; i * i <= n; ++i) {
@@ -147,6 +116,18 @@ function getDivisors(n) {
   res.sort(nonDecreasing);
 
   return res;
+}
+
+function mex(a) {
+  let map = {};
+
+  for (let i = 0; i < a.length; ++i) map[a[i]] = true;
+
+  let mex = 0;
+
+  while (map[mex] === true) ++mex;
+
+  return BigInt(mex);
 }
 
 Array.prototype.min = function () {
