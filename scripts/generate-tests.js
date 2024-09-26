@@ -4,7 +4,7 @@ let path = require("path");
 clearInput();
 clearOutput();
 
-let NUM_TESTS = 10;
+let NUM_TESTS = 1;
 
 writeToInput(NUM_TESTS);
 
@@ -13,24 +13,18 @@ for (let testCase = 0; testCase < NUM_TESTS; ++testCase) {
 }
 
 function createTest() {
-  let n = randomNumber(1, 10);
-  let a = arrayOfRandomNumbers(n, 1, 10);
-  let b = arrayOfRandomNumbers(n + 1, 1, 10);
-  let solution = solve(a, b);
+  let n = 200000;
+  let a = arrayOfRandomNumbers(n, 1, 725311236);
+  // let solution = solve(a, b);
 
   writeToInput(n);
   writeToInput(a.join(" "));
-  writeToInput(b.join(" "));
   
-  writeToOutput(solution);
+  // writeToOutput(solution);
 }
 
 function solve(a, b) {
-  let aSum = 0;
-  let bSum = 0;
-  for (let el of a) aSum += el;
-  for (let el of b) bSum += el;
-  return aSum + bSum;
+
 }
 
 function arrayOfRandomNumbers(length, min, max) {

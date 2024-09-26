@@ -2,35 +2,71 @@
 
 function solve() {
   let n = getNum();
-  let k = getInt();
-  let a = getInts(n);
-  let zeroes = a.count(0n);
-  let ones = a.count(1n);
-  let ans = 0n;
-  for (let i = ceil(k, 2n); i <= k; ++i) {
-    let j = k - i;
-    let one = choose(ones, i) % MOD;
-    let two =  choose(zeroes, j) % MOD;
-    let three = one * two % MOD;
-    ans += three;
-    ans %= MOD;
+
+  let a = [null, ...getInts(n)];
+
+  let map = {};
+
+  for (let i = 0; i < n - 1; ++i) {
+    let child = i + 2;
+    let parent = getNum();
+    if (map[parent] === undefined) map[parent] = [];
+    map[parent].push(child);
   }
+
+  let ans = a[1];
+
+  let stack = [{ node: 1, childrenVisited: false }];
+
+  while (!stack.empty()) {
+    let top = stack.top();
+    let node = top.node;
+
+    if (top.childrenVisited) {
+      let children = map[node];
+
+      if (children) {
+        let minimum = MAX_BIG_INT;
+
+        for (const child of children) {
+          minimum = min(minimum, a[child]);
+        }
+
+        if (a[node] >= minimum) {
+          a[node] = minimum;
+        } else {
+          a[node] = (a[node] + minimum) / 2n;
+        }
+      }
+
+      stack.pop();
+    } else {
+      top.childrenVisited = true;
+
+      let children = map[node] || [];
+
+      for (let child of children)
+        stack.push({ node: child, childrenVisited: false });
+    }
+  }
+
+  (function dfs(node) {
+    let children = map[node];
+
+    if (children) {
+      for (const child of children) {
+        dfs(child);
+      }
+    }
+  })(1);
+  let childrenOfRoot = map[1];
+  if (childrenOfRoot) {
+    let minimum = a[childrenOfRoot[0]];
+    for (let child of childrenOfRoot) minimum = min(minimum, a[child]);
+    ans += minimum;
+  }
+
   console.log(ans.toString());
-}
-
-function choose(n, k) {
-  if (k > n) return 0n;
-
-  if (k === 0n || k === n) return 1n;
-  
-  let result = 1n;
-  
-  for (let i = 1n; i <= k; i++) {
-    result *= (n - i + 1n);
-    result /= i;
-  }
-
-  return result;
 }
 
 process.stdin.resume();
@@ -125,14 +161,28 @@ function sumRange(from, to) {
   return (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
 }
 
-function binpow(a, b) {
+// a ^ b
+function binPow(a, b) {
   if (b === 0n) return 1n;
-  let res = binpow(a, b / 2n);
+  let res = binPow(a, b / 2n);
   if (b % 2n === 1n) return res * res * a;
   else return res * res;
 }
 
-function getDivisors(n) {
+// a ^ b % MOD
+function binPowMod(a, b) {
+  let r = 1n;
+
+  while (b > 0n) {
+    if (b & 1n) r = (r * a) % MOD;
+    b /= 2n;
+    a = (a * a) % MOD;
+  }
+
+  return r;
+}
+
+function divisors(n) {
   const res = [];
 
   for (let i = 1n; i * i <= n; ++i) {
@@ -146,6 +196,22 @@ function getDivisors(n) {
   res.sort(nonDecreasing);
 
   return res;
+}
+
+// n choose k
+function binomialCoefficient(n, k) {
+  if (k > n) return 0n;
+
+  if (k === 0n || k === n) return 1n;
+
+  let result = 1n;
+
+  for (let i = 1n; i <= k; i++) {
+    result *= n - i + 1n;
+    result /= i;
+  }
+
+  return result;
 }
 
 Array.prototype.min = function () {
@@ -181,10 +247,6 @@ Array.prototype.top = function () {
 
 Array.prototype.empty = function () {
   return this.length === 0;
-};
-
-Array.prototype.print = function () {
-  console.log(this.join(" "));
 };
 
 // index of first element greater than or equal to `value`
@@ -253,17 +315,9 @@ Number.prototype.mod = function (n) {
   return ((this % n) + n) % n;
 };
 
-Number.prototype.print = function () {
-  console.log(this);
-};
-
 // use when working with negatives
 BigInt.prototype.mod = function (n) {
   return ((this % n) + n) % n;
-};
-
-BigInt.prototype.print = function () {
-  console.log(this.toString());
 };
 
 String.prototype.count = function (e) {
@@ -276,10 +330,6 @@ String.prototype.count = function (e) {
   }
 
   return count;
-};
-
-String.prototype.print = function () {
-  console.log(this);
 };
 
 function Heap(compare, _values, _leaf) {
@@ -657,4 +707,36 @@ Queue.prototype.clone = function () {
 
 Queue.fromArray = function (elements) {
   return new Queue(elements);
+};
+
+// use when you need to repeatedly query n choose k modulo MOD
+function BinomialCoefficientCalculator(n) {
+  let fact = new Array(n + 1).fill(1n);
+
+  for (let i = 2; i < fact.length; ++i) {
+    fact[i] = (fact[i - 1] * BigInt(i)) % MOD;
+  }
+
+  let invFact = new Array(n + 1).fill(1n);
+
+  invFact[invFact.length - 1] = binPowMod(fact[fact.length - 1], MOD - 2n);
+
+  for (let i = invFact.length - 2; i >= 0; --i)
+    invFact[i] = (invFact[i + 1] * BigInt(i + 1)) % MOD;
+
+  this._fact = fact;
+  this._invFact = invFact;
+}
+
+BinomialCoefficientCalculator.prototype.query = function (n, k) {
+  if (k > n) return 0n;
+
+  n = Number(n);
+  k = Number(k);
+
+  return (
+    ((((this._fact[n] * this._invFact[k]) % MOD) * this._invFact[n - k]) %
+      MOD) %
+    MOD
+  );
 };
