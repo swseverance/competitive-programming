@@ -1,72 +1,7 @@
 "use strict";
 
 function solve() {
-  let n = getNum();
 
-  let a = [null, ...getInts(n)];
-
-  let map = {};
-
-  for (let i = 0; i < n - 1; ++i) {
-    let child = i + 2;
-    let parent = getNum();
-    if (map[parent] === undefined) map[parent] = [];
-    map[parent].push(child);
-  }
-
-  let ans = a[1];
-
-  let stack = [{ node: 1, childrenVisited: false }];
-
-  while (!stack.empty()) {
-    let top = stack.top();
-    let node = top.node;
-
-    if (top.childrenVisited) {
-      let children = map[node];
-
-      if (children) {
-        let minimum = MAX_BIG_INT;
-
-        for (const child of children) {
-          minimum = min(minimum, a[child]);
-        }
-
-        if (a[node] >= minimum) {
-          a[node] = minimum;
-        } else {
-          a[node] = (a[node] + minimum) / 2n;
-        }
-      }
-
-      stack.pop();
-    } else {
-      top.childrenVisited = true;
-
-      let children = map[node] || [];
-
-      for (let child of children)
-        stack.push({ node: child, childrenVisited: false });
-    }
-  }
-
-  (function dfs(node) {
-    let children = map[node];
-
-    if (children) {
-      for (const child of children) {
-        dfs(child);
-      }
-    }
-  })(1);
-  let childrenOfRoot = map[1];
-  if (childrenOfRoot) {
-    let minimum = a[childrenOfRoot[0]];
-    for (let child of childrenOfRoot) minimum = min(minimum, a[child]);
-    ans += minimum;
-  }
-
-  console.log(ans.toString());
 }
 
 process.stdin.resume();
@@ -132,20 +67,12 @@ function lcm(a, b) {
   return (a * b) / gcd(a, b);
 }
 
-function min(...args) {
-  let minimum = args[0];
-  for (let i = 1; i < args.length; ++i) {
-    if (args[i] < minimum) minimum = args[i];
-  }
-  return minimum;
+function min(a, b) {
+  return a < b ? a : b;
 }
 
-function max(...args) {
-  let maximum = args[0];
-  for (let i = 1; i < args.length; ++i) {
-    if (args[i] > maximum) maximum = args[i];
-  }
-  return maximum;
+function max(a, b) {
+  return a > b ? a : b;
 }
 
 function ceil(a, b) {
@@ -180,6 +107,32 @@ function binPowMod(a, b) {
   }
 
   return r;
+}
+
+function sqrt(a) {
+  if (a < 0n) {
+    throw new RangeError(
+      "Square root of negative numbers is not defined for BigInt."
+    );
+  }
+
+  if (a < 2n) {
+    return a;
+  }
+
+  let x = a / 2n;
+  let lastX = 0n;
+
+  while (x !== lastX) {
+    lastX = x;
+    x = (x + a / x) / 2n;
+  }
+
+  if (x * x > a) {
+    return x - 1n;
+  }
+
+  return x;
 }
 
 function divisors(n) {
@@ -239,14 +192,6 @@ Array.prototype.isSorted = function () {
 
 Array.prototype.back = function () {
   return this[this.length - 1];
-};
-
-Array.prototype.top = function () {
-  return this[this.length - 1];
-};
-
-Array.prototype.empty = function () {
-  return this.length === 0;
 };
 
 // index of first element greater than or equal to `value`
