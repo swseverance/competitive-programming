@@ -1,7 +1,21 @@
 "use strict";
 
-function solve() {
+console.log(process.argv);
 
+function solve() {
+  let n = getNum();
+  let a = [];
+  for (let i = 0; i < n; ++i)
+    a.push(getInts(2));
+  a.sort((r, s) => nonDecreasing(r[0], s[0]));
+  let ans = 0n;
+  for (let i = 0; i < n; ++i) {
+    for (let j = i + 1; j < n; ++j) {
+      if (a[j][1] < a[i][1])
+        ++ans;
+    }
+  }
+  console.log(ans.toString());
 }
 
 process.stdin.resume();
@@ -165,6 +179,27 @@ function binomialCoefficient(n, k) {
   }
 
   return result;
+}
+
+/**
+ * the array is strictly increasing up to the
+ * maximum and then strictly decreasing
+ */
+function findMaximumInUnimodalArray(array) {
+  let left = 0;
+  let right = array.length - 1;
+
+  while (left < right) {
+    let mid = Math.floor((left + right) / 2);
+
+    if (array[mid] < array[mid + 1]) {
+      left = mid + 1;
+    } else {
+      right = mid;
+    }
+  }
+
+  return array[left];
 }
 
 Array.prototype.min = function () {

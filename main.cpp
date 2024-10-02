@@ -4,46 +4,29 @@
 
 using namespace std;
 
-int dfs(vector<vector<int>> &tree, vector<int> &a, int vertex) {
-  if (!tree[vertex].size()) {
-    return a[vertex];
-  }
-
-  int minimum = 1e12;
-
-  for (int child : tree[vertex]) {
-    minimum = min(minimum, dfs(tree, a, child));
-  }
-
-  if (vertex == 1)
-    return a[vertex] + minimum;
-  else {
-    if (a[vertex] >= minimum)
-      return minimum;
-    else
-      return (a[vertex] + minimum) / 2;
-  }
-}
-
 void solve() {
   int n;
   cin >> n;
 
-  vector<int> a(n + 1);
+  vector<pair<int, int>> a(n);
   for (int i = 0; i < n; ++i) {
-    int vertex = i + 1;
-    cin >> a[vertex];
+    cin >> a[i].second >> a[i].first;
   }
 
-  vector<vector<int>> tree(n + 1);
-  for (int i = 0; i < n - 1; ++i) {
-    int vertex = i + 2;
-    int parent;
-    cin >> parent;
-    tree[parent].push_back(vertex);
+  sort(a.begin(), a.end());
+
+  set<int> s;
+
+  int ans = 0;
+
+  for (int i = 0; i < n; ++i) {
+    int start = a[i].second;
+    int end = a[i].first;
+    ans += distance(s.lower_bound(start), s.end());
+    s.insert(start);
   }
 
-  cout << dfs(tree, a, 1) << endl;
+  cout << ans << endl;
 }
 
 int32_t main() {

@@ -13,27 +13,12 @@ for (let testCase = 0; testCase < NUM_TESTS; ++testCase) {
 }
 
 function createTest() {
-  let s = '';
-  let n = randomNumber(2, 20);
-  for (let i = 0; i < n; ++i) {
-    s += `${randomNumber(0, 1)}`;
-  }
-  let a = 0;
-  let b = 0;
-  let c = 0;
-  for (let i = 1; i < n; ++i) {
-    let prev = s[i - 1];
-    let curr = s[i];
-    if (prev === '0' && curr === '0')
-      ++a;
-    else if (prev === '1' && curr === '1')
-      ++c;
-    else
-      ++b;
-  }
+  let n = randomNumber(1, 20);
+  
 
-  writeToInput(a, b, c);
-  writeToOutput()
+
+  writeToInput(`${a} ${b} ${c}`);
+  writeToOutput(s);
 }
 
 function solve(a) {

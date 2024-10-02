@@ -1,63 +1,73 @@
-process.stdin.resume();
-process.stdin.setEncoding("utf-8");
+const readline = require("readline");
 
-let input = "";
-let i = 0;
-
-process.stdin.on("data", function (data) {
-  input += data;
+const rl = readline.createInterface({
+  input: process.stdin,
 });
 
-function getNum() {
-  return parseInt(input[i++]);
-}
+let lines = [];
 
-function dfs(tree, a, vertex) {
-  if (!tree[vertex].length) {
-    return a[vertex];
+console.log('hello');
+
+const solve = (a) => {
+  a.sort((p, q) => p[0] - q[0]);
+  
+  const b = a
+    .map((val, i) => [i, val[1]])
+    .sort((p, q) => p[1] - q[1])
+    .map((v) => v[0]);
+
+  const len = 2 ** (b.length - 1).toString(2).length;
+  const segTree = Array(2 * len - 1).fill(0);
+  const setV = (i, x, lx, rx) => {
+    if (rx === lx + 1) {
+      segTree[x] = 1;
+      return;
+    }
+    const mid = Math.floor((lx + rx) / 2);
+    if (i < mid) {
+      setV(i, 2 * x + 1, lx, mid);
+    } else {
+      setV(i, 2 * x + 2, mid, rx);
+    }
+    segTree[x] = segTree[2 * x + 1] + segTree[2 * x + 2];
+  };
+  const getSum = (l, x, lx, rx) => {
+    if (l <= lx) {
+      return segTree[x];
+    }
+    if (l >= rx) {
+      return 0;
+    }
+    const mid = Math.floor((lx + rx) / 2);
+    const sum1 = getSum(l, 2 * x + 1, lx, mid);
+    const sum2 = getSum(l, 2 * x + 2, mid, rx);
+    return sum1 + sum2;
+  };
+  let res = 0;
+  for (let i = 0; i < b.length; i += 1) {
+    const idx = b[i];
+    res += getSum(idx, 0, 0, len);
+    setV(idx, 0, 0, len);
   }
+  return res;
+};
 
-  let minimum = 1e12;
+rl.on("line", (line) => {
+  lines.push(line);
+}).on("close", () => {
+  let idx = 1;
 
-  for (let child of tree[vertex]) {
-    minimum = Math.min(minimum, dfs(tree, a, child));
+  while (idx < lines.length) {
+    const n = +lines[idx];
+
+    const arr = [];
+
+    for (let i = 1; i <= n; i += 1) {
+      arr.push(lines[idx + i].split(" ").map(Number));
+    }
+
+    console.log(solve(arr));
+
+    idx += n + 1;
   }
-
-  if (vertex == 1) return a[vertex] + minimum;
-  else {
-    if (a[vertex] >= minimum) return minimum;
-    else return Math.floor((a[vertex] + minimum) / 2);
-  }
-}
-
-function solve() {
-  let n = getNum();
-
-  let a = new Array(n + 1);
-  for (let i = 0; i < n; ++i) {
-    let vertex = i + 1;
-    a[vertex] = getNum();
-  }
-
-  let tree = Array.from({ length: n + 1 }, () => []);
-  for (let i = 0; i < n - 1; ++i) {
-    let vertex = i + 2;
-    let parent = getNum();
-    tree[parent].push(vertex);
-  }
-
-  console.log(dfs(tree, a, 1));
-}
-
-function main() {
-  let numTests = getNum();
-
-  while (numTests--) solve();
-}
-
-process.stdin.on("end", function () {
-  input = input.trim().split(/\s+/);
-
-  main();
 });
-

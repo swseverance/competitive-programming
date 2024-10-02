@@ -7,18 +7,36 @@
   </head>
   <body>
     <script>
-      function choose(n, k) {
-  if (k > n) return 0n;
-  if (k === 0n || k === n) return 1n;
-  
-  let result = 1n;
-  for (let i = 1n; i <= k; i++) {
-    result *= (n - i + 1n);
-    result /= i;
-  }
-  return result;
-}
+      let n = 63;
 
+      let set = new Set();
+
+      for (let i = 1; i <= n; ++i) {
+        set.add(i);
+      }
+
+      for (
+        let multiplier = 1;
+        multiplier <= n;
+        multiplier = multiplier === 1 ? multiplier + 1 : multiplier * 2
+      ) {
+        let curr = [];
+
+        for (let i = 1; i * multiplier <= n; i += 2) {
+          let value = i * multiplier;
+          if (set.has(value)) {
+            set.delete(value);
+            curr.push(value);
+          }
+        }
+
+        if (curr.length) {
+          let start = multiplier;
+          let end = multiplier * Math.floor(n / multiplier);
+          let quantity = 1 + Math.floor((end - start) / (2 * multiplier));
+          console.log(multiplier, curr.length, curr, start, end, quantity);
+        }
+      }
     </script>
   </body>
 </html>
