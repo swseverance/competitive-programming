@@ -8,11 +8,7 @@ if [ "$1" == "cpp" ]; then
     npm test
   fi
 elif [ "$1" == "js" ]; then
-  if [ "$2" == "debug" ]; then
-    node index.js < input.txt
-  else
-    node index.js < input.txt > actual.txt
-    npm test
-  fi
+  node index.js < input.txt > actual.txt
+  npm test
 fi
 

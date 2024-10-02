@@ -1,10 +1,12 @@
 {
   "scripts": {
-    "test": "jest test.js",
+    "test": "node test.js",
     "counts": "node scripts/problem-counts.js",
     "generate-tests": "node scripts/generate-tests.js"
   },
   "dependencies": {
-    "axios": "^1.7.4"
+    "axios": "^1.7.4",
+    "chalk": "^5.3.0",
+    "console-table-printer": "^2.12.1"
   }
 }

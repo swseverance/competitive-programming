@@ -1,39 +1,20 @@
 "use strict";
 
-console.log(process.argv);
+const readline = require("readline");
+const fs = require("fs");
 
-function solve() {
-  let n = getNum();
-  let a = [];
-  for (let i = 0; i < n; ++i)
-    a.push(getInts(2));
-  a.sort((r, s) => nonDecreasing(r[0], s[0]));
-  let ans = 0n;
-  for (let i = 0; i < n; ++i) {
-    for (let j = i + 1; j < n; ++j) {
-      if (a[j][1] < a[i][1])
-        ++ans;
-    }
-  }
-  console.log(ans.toString());
-}
-
-process.stdin.resume();
-process.stdin.setEncoding("utf-8");
-
-let input = "";
-let i = 0;
-
-process.stdin.on("data", function (data) {
-  input += data;
+const rl = readline.createInterface({
+  input: process.argv.includes("DEBUG")
+    ? fs.createReadStream("input.txt")
+    : process.stdin,
 });
 
-process.stdin.on("end", function () {
-  input = input.trim().split(/\s+/);
+let lines = [];
+let input = [];
+let i = 0;
 
-  let numTests = getNum();
-
-  while (numTests--) solve();
+rl.on("line", function (line) {
+  lines.push(line);
 });
 
 var MOD = 1000000007n;
@@ -720,3 +701,65 @@ BinomialCoefficientCalculator.prototype.query = function (n, k) {
     MOD
   );
 };
+
+function solve() {
+  let n = getNum();
+  let k = getNum();
+  let m = getNum();
+  let s = getStr();
+  let found = 0;
+  let counts = new Array(26).fill(false);
+  let ans = [];
+  for (let i = 0; i < m; ++i) {
+    let ch = s.charCodeAt(i) - 97;
+ 
+    counts[ch] = true;
+ 
+    let count = 0;
+ 
+    for (let j = 0; j < 26; ++j) {
+      if (counts[j]) {
+        ++count;
+      }
+    }
+ 
+    if (count === k) {
+      ans.push(String.fromCharCode(97 + ch));
+ 
+      ++found;
+ 
+      for (let j = 0; j < 26; ++j) {
+        counts[j] = false;
+      }
+    }
+ 
+    if (found === n) {
+      return console.log("YES");
+    }
+  }
+ 
+  for (let i = 0; i < k; ++i) {
+    if (!counts[i]) {
+      while (ans.length < n)
+        ans.push(String.fromCharCode(97 + i));
+      break;
+    }
+  }
+ 
+  console.log("NO");
+  console.log(ans.join(''));
+}
+
+rl.on("close", function () {
+  for (let line of lines) {
+    let tokens = line.split(/\s+/);
+
+    for (let token of tokens) {
+      input.push(token);
+    }
+  }
+  
+  let numTests = getNum();
+
+  while (numTests--) solve();
+});

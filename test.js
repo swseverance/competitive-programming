@@ -1,4 +1,5 @@
 const fs = require("fs");
+const { Table } = require("console-table-printer");
 
 const readFile = (filename) =>
   fs
@@ -10,9 +11,19 @@ const readFile = (filename) =>
 const actual = readFile("./actual.txt");
 const expected = readFile("./output.txt");
 
+const p = new Table();
+
 for (let i = 0; i < Math.max(actual.length, expected.length); ++i) {
-  test(`Line ${i + 1}`, () => {
-    expect(actual[i]).toEqual(expected[i]);
-  });
+  p.addRow(
+    {
+      line: i + 1,
+      expected: expected[i],
+      actual: actual[i],
+    },
+    {
+      color: actual[i] === expected[i] ? "green" : "red",
+    }
+  );
 }
 
+p.printTable();
