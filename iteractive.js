@@ -1,50 +1,48 @@
 "use strict";
 
 const readline = require("readline");
- 
+
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
 });
- 
+
 const it = rl[Symbol.asyncIterator]();
 
-async function solve() {
-  
-}
+const getNum = async () => {
+  let { value } = await it.next();
+  return Number(value);
+};
 
-(async function() {
+const getInt = async () => {
+  let { value } = await it.next();
+  return BigInt(value);
+};
+
+const getStr = async () => {
+  let { value } = await it.next();
+  return value;
+};
+
+const getNums = async () => {
+  let { value } = await it.next();
+  return value.split(/\s+/).map((s) => Number(s));
+};
+
+const getInts = async () => {
+  let { value } = await it.next();
+  return value.split(/\s+/).map((s) => BigInt(s));
+};
+
+const getStrs = async () => {
+  let { value } = await it.next();
+  return value.split(/\s+/);
+};
+
+const solve = async () => {};
+
+(async () => {
   let numTests = await getNum();
 
   while (numTests--) await solve();
 })();
-
-async function getNum() {
-  let { value } = await it.next();
-  return Number(value);
-}
-
-async function getInt() {
-  let { value } = await it.next();
-  return BigInt(value);
-}
-
-async function getStr() {
-  let { value } = await it.next();
-  return value;
-}
-
-async function getNums() {
-  let { value } = await it.next();
-  return value.split(/\s+/).map((s) => Number(s));
-}
-
-async function getInts() {
-  let { value } = await it.next();
-  return value.split(/\s+/).map((s) => BigInt(s));
-}
-
-async function getStrs() {
-  let { value } = await it.next();
-  return value.split(/\s+/);
-}

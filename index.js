@@ -13,86 +13,61 @@ let lines = [];
 let input = [];
 let i = 0;
 
-rl.on("line", function (line) {
-  lines.push(line);
-});
+rl.on("line", (line) => lines.push(line));
 
-var MOD = 1000000007n;
-var MAX_BIG_INT = 9223372036854775807n;
-var MIN_BIG_INT = -9223372036854775807n;
+let MOD = 1000000007n;
+let MAX_BIG_INT = 9223372036854775807n;
+let MIN_BIG_INT = -9223372036854775807n;
 
-function getNum() {
-  return parseFloat(input[i++]);
-}
+const getNum = () => parseFloat(input[i++]);
 
-function getStr() {
-  return input[i++];
-}
+const getStr = () => input[i++];
 
-function getInt() {
-  return BigInt(input[i++]);
-}
+const getInt = () => BigInt(input[i++]);
 
-function getNums(n) {
-  return Array.from({ length: n }, getNum);
-}
+const getNums = (n) => Array.from({ length: n }, getNum);
 
-function getStrs(n) {
-  return Array.from({ length: n }, getStr);
-}
+const getStrs = (n) => Array.from({ length: n }, getStr);
 
-function getInts(n) {
-  return Array.from({ length: n }, getInt);
-}
+const getInts = (n) => Array.from({ length: n }, getInt);
 
-function nonDecreasing(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
+const nonDecreasing = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-function gcd(a, b) {
+const gcd = (a, b) => {
   while (b !== 0n) {
     const tmp = a % b;
     a = b;
     b = tmp;
   }
   return a;
-}
+};
 
-function lcm(a, b) {
-  return (a * b) / gcd(a, b);
-}
+const lcm = (a, b) => (a * b) / gcd(a, b);
 
-function min(a, b) {
-  return a < b ? a : b;
-}
+const min = (a, b) => (a < b ? a : b);
 
-function max(a, b) {
-  return a > b ? a : b;
-}
+const max = (a, b) => (a > b ? a : b);
 
-function ceil(a, b) {
-  return (a + b - 1n) / b;
-}
+const ceil = (a, b) => (a + b - 1n) / b;
 
-function abs(a) {
+const abs = (a) => {
   if (a === 0n || a === -0n) return 0n;
   return a > 0n ? a : -a;
-}
+};
 
-function sumRange(from, to) {
-  return (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
-}
+const sumRange = (from, to) =>
+  (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
 
 // a ^ b
-function binPow(a, b) {
+const binPow = (a, b) => {
   if (b === 0n) return 1n;
   let res = binPow(a, b / 2n);
   if (b % 2n === 1n) return res * res * a;
   else return res * res;
-}
+};
 
 // a ^ b % MOD
-function binPowMod(a, b) {
+const binPowMod = (a, b) => {
   let r = 1n;
 
   while (b > 0n) {
@@ -102,9 +77,9 @@ function binPowMod(a, b) {
   }
 
   return r;
-}
+};
 
-function sqrt(a) {
+const sqrt = (a) => {
   if (a < 0n) {
     throw new RangeError(
       "Square root of negative numbers is not defined for BigInt."
@@ -128,9 +103,9 @@ function sqrt(a) {
   }
 
   return x;
-}
+};
 
-function divisors(n) {
+const divisors = (n) => {
   const res = [];
 
   for (let i = 1n; i * i <= n; ++i) {
@@ -144,10 +119,10 @@ function divisors(n) {
   res.sort(nonDecreasing);
 
   return res;
-}
+};
 
 // n choose k
-function binomialCoefficient(n, k) {
+const binomialCoefficient = (n, k) => {
   if (k > n) return 0n;
 
   if (k === 0n || k === n) return 1n;
@@ -160,13 +135,13 @@ function binomialCoefficient(n, k) {
   }
 
   return result;
-}
+};
 
 /**
  * the array is strictly increasing up to the
  * maximum and then strictly decreasing
  */
-function findMaximumInUnimodalArray(array) {
+const findMaximumInUnimodalArray = (array) => {
   let left = 0;
   let right = array.length - 1;
 
@@ -181,7 +156,7 @@ function findMaximumInUnimodalArray(array) {
   }
 
   return array[left];
-}
+};
 
 Array.prototype.min = function () {
   let minimum = this[0];
@@ -293,464 +268,513 @@ String.prototype.count = function (e) {
   return count;
 };
 
-function Heap(compare, _values, _leaf) {
-  if (typeof compare !== "function") {
-    throw new Error("Heap constructor expects a compare function");
-  }
-  this._compare = compare;
-  this._nodes = Array.isArray(_values) ? _values : [];
-  this._leaf = _leaf || null;
-}
-
-Heap.prototype.toArray = function () {
-  return Array.from(this._nodes);
-};
-
-Heap.prototype._hasLeftChild = function (parentIndex) {
-  const leftChildIndex = parentIndex * 2 + 1;
-  return leftChildIndex < this.size();
-};
-
-Heap.prototype._hasRightChild = function (parentIndex) {
-  const rightChildIndex = parentIndex * 2 + 2;
-  return rightChildIndex < this.size();
-};
-
-Heap.prototype._compareAt = function (i, j) {
-  return this._compare(this._nodes[i], this._nodes[j]);
-};
-
-Heap.prototype._swap = function (i, j) {
-  const temp = this._nodes[i];
-  this._nodes[i] = this._nodes[j];
-  this._nodes[j] = temp;
-};
-
-Heap.prototype._shouldSwap = function (parentIndex, childIndex) {
-  if (parentIndex < 0 || parentIndex >= this.size()) {
-    return false;
+class Heap {
+  constructor(compare, _values, _leaf) {
+    if (typeof compare !== "function") {
+      throw new Error("Heap constructor expects a compare function");
+    }
+    this._compare = compare;
+    this._nodes = Array.isArray(_values) ? _values : [];
+    this._leaf = _leaf || null;
   }
 
-  if (childIndex < 0 || childIndex >= this.size()) {
-    return false;
+  toArray() {
+    return Array.from(this._nodes);
   }
 
-  return this._compareAt(parentIndex, childIndex) > 0;
-};
-
-Heap.prototype._compareChildrenOf = function (parentIndex) {
-  if (!this._hasLeftChild(parentIndex) && !this._hasRightChild(parentIndex)) {
-    return -1;
+  _hasLeftChild(parentIndex) {
+    const leftChildIndex = parentIndex * 2 + 1;
+    return leftChildIndex < this.size();
   }
 
-  const leftChildIndex = parentIndex * 2 + 1;
-  const rightChildIndex = parentIndex * 2 + 2;
-
-  if (!this._hasLeftChild(parentIndex)) {
-    return rightChildIndex;
+  _hasRightChild(parentIndex) {
+    const rightChildIndex = parentIndex * 2 + 2;
+    return rightChildIndex < this.size();
   }
 
-  if (!this._hasRightChild(parentIndex)) {
+  _compareAt(i, j) {
+    return this._compare(this._nodes[i], this._nodes[j]);
+  }
+
+  _swap(i, j) {
+    const temp = this._nodes[i];
+    this._nodes[i] = this._nodes[j];
+    this._nodes[j] = temp;
+  }
+
+  _shouldSwap(parentIndex, childIndex) {
+    if (parentIndex < 0 || parentIndex >= this.size()) {
+      return false;
+    }
+
+    if (childIndex < 0 || childIndex >= this.size()) {
+      return false;
+    }
+
+    return this._compareAt(parentIndex, childIndex) > 0;
+  }
+
+  _compareChildrenOf(parentIndex) {
+    if (!this._hasLeftChild(parentIndex) && !this._hasRightChild(parentIndex)) {
+      return -1;
+    }
+
+    const leftChildIndex = parentIndex * 2 + 1;
+    const rightChildIndex = parentIndex * 2 + 2;
+
+    if (!this._hasLeftChild(parentIndex)) {
+      return rightChildIndex;
+    }
+
+    if (!this._hasRightChild(parentIndex)) {
+      return leftChildIndex;
+    }
+
+    const compare = this._compareAt(leftChildIndex, rightChildIndex);
+    return compare > 0 ? rightChildIndex : leftChildIndex;
+  }
+
+  _compareChildrenBefore(index, leftChildIndex, rightChildIndex) {
+    const compare = this._compareAt(rightChildIndex, leftChildIndex);
+
+    if (compare <= 0 && rightChildIndex < index) {
+      return rightChildIndex;
+    }
+
     return leftChildIndex;
   }
 
-  const compare = this._compareAt(leftChildIndex, rightChildIndex);
-  return compare > 0 ? rightChildIndex : leftChildIndex;
-};
+  _heapifyUp(startIndex) {
+    let childIndex = startIndex;
+    let parentIndex = Math.floor((childIndex - 1) / 2);
 
-Heap.prototype._compareChildrenBefore = function (
-  index,
-  leftChildIndex,
-  rightChildIndex
-) {
-  const compare = this._compareAt(rightChildIndex, leftChildIndex);
-
-  if (compare <= 0 && rightChildIndex < index) {
-    return rightChildIndex;
-  }
-
-  return leftChildIndex;
-};
-
-Heap.prototype._heapifyUp = function (startIndex) {
-  let childIndex = startIndex;
-  let parentIndex = Math.floor((childIndex - 1) / 2);
-
-  while (this._shouldSwap(parentIndex, childIndex)) {
-    this._swap(parentIndex, childIndex);
-    childIndex = parentIndex;
-    parentIndex = Math.floor((childIndex - 1) / 2);
-  }
-};
-
-Heap.prototype._heapifyDown = function (startIndex) {
-  let parentIndex = startIndex;
-  let childIndex = this._compareChildrenOf(parentIndex);
-
-  while (this._shouldSwap(parentIndex, childIndex)) {
-    this._swap(parentIndex, childIndex);
-    parentIndex = childIndex;
-    childIndex = this._compareChildrenOf(parentIndex);
-  }
-};
-
-Heap.prototype._heapifyDownUntil = function (index) {
-  let parentIndex = 0;
-  let leftChildIndex = 1;
-  let rightChildIndex = 2;
-  let childIndex;
-
-  while (leftChildIndex < index) {
-    childIndex = this._compareChildrenBefore(
-      index,
-      leftChildIndex,
-      rightChildIndex
-    );
-
-    if (this._shouldSwap(parentIndex, childIndex)) {
+    while (this._shouldSwap(parentIndex, childIndex)) {
       this._swap(parentIndex, childIndex);
+      childIndex = parentIndex;
+      parentIndex = Math.floor((childIndex - 1) / 2);
     }
-
-    parentIndex = childIndex;
-    leftChildIndex = parentIndex * 2 + 1;
-    rightChildIndex = parentIndex * 2 + 2;
-  }
-};
-
-Heap.prototype.insert = function (value) {
-  this._nodes.push(value);
-  this._heapifyUp(this.size() - 1);
-  if (this._leaf === null || this._compare(value, this._leaf) > 0) {
-    this._leaf = value;
-  }
-  return this;
-};
-
-Heap.prototype.push = function (value) {
-  return this.insert(value);
-};
-
-Heap.prototype.extractRoot = function () {
-  if (this.isEmpty()) {
-    return null;
   }
 
-  const root = this.root();
-  this._nodes[0] = this._nodes[this.size() - 1];
-  this._nodes.pop();
-  this._heapifyDown(0);
+  _heapifyDown(startIndex) {
+    let parentIndex = startIndex;
+    let childIndex = this._compareChildrenOf(parentIndex);
 
-  if (root === this._leaf) {
-    this._leaf = this.root();
+    while (this._shouldSwap(parentIndex, childIndex)) {
+      this._swap(parentIndex, childIndex);
+      parentIndex = childIndex;
+      childIndex = this._compareChildrenOf(parentIndex);
+    }
   }
 
-  return root;
-};
+  _heapifyDownUntil(index) {
+    let parentIndex = 0;
+    let leftChildIndex = 1;
+    let rightChildIndex = 2;
+    let childIndex;
 
-Heap.prototype.pop = function () {
-  return this.extractRoot();
-};
+    while (leftChildIndex < index) {
+      childIndex = this._compareChildrenBefore(
+        index,
+        leftChildIndex,
+        rightChildIndex
+      );
 
-Heap.prototype.sort = function () {
-  for (let i = this.size() - 1; i > 0; i -= 1) {
-    this._swap(0, i);
-    this._heapifyDownUntil(i);
+      if (this._shouldSwap(parentIndex, childIndex)) {
+        this._swap(parentIndex, childIndex);
+      }
+
+      parentIndex = childIndex;
+      leftChildIndex = parentIndex * 2 + 1;
+      rightChildIndex = parentIndex * 2 + 2;
+    }
   }
-  return this._nodes;
-};
 
-Heap.prototype.fix = function () {
-  for (let i = Math.floor(this.size() / 2) - 1; i >= 0; i -= 1) {
-    this._heapifyDown(i);
-  }
-
-  for (let i = Math.floor(this.size() / 2); i < this.size(); i += 1) {
-    const value = this._nodes[i];
+  insert(value) {
+    this._nodes.push(value);
+    this._heapifyUp(this.size() - 1);
     if (this._leaf === null || this._compare(value, this._leaf) > 0) {
       this._leaf = value;
     }
+    return this;
   }
 
-  return this;
-};
+  push(value) {
+    return this.insert(value);
+  }
 
-Heap.prototype.isValid = function () {
-  const isValidRecursive = (parentIndex) => {
-    let isValidLeft = true;
-    let isValidRight = true;
-
-    if (this._hasLeftChild(parentIndex)) {
-      const leftChildIndex = parentIndex * 2 + 1;
-      if (this._compareAt(parentIndex, leftChildIndex) > 0) {
-        return false;
-      }
-      isValidLeft = isValidRecursive(leftChildIndex);
+  extractRoot() {
+    if (this.isEmpty()) {
+      return null;
     }
 
-    if (this._hasRightChild(parentIndex)) {
-      const rightChildIndex = parentIndex * 2 + 2;
-      if (this._compareAt(parentIndex, rightChildIndex) > 0) {
-        return false;
-      }
-      isValidRight = isValidRecursive(rightChildIndex);
+    const root = this.root();
+    this._nodes[0] = this._nodes[this.size() - 1];
+    this._nodes.pop();
+    this._heapifyDown(0);
+
+    if (root === this._leaf) {
+      this._leaf = this.root();
     }
 
-    return isValidLeft && isValidRight;
-  };
-
-  return isValidRecursive(0);
-};
-
-Heap.prototype.clone = function () {
-  return new Heap(this._compare, this._nodes.slice(), this._leaf);
-};
-
-Heap.prototype.root = function () {
-  if (this.isEmpty()) {
-    return null;
+    return root;
   }
 
-  return this._nodes[0];
-};
-
-Heap.prototype.top = function () {
-  return this.root();
-};
-
-Heap.prototype.leaf = function () {
-  return this._leaf;
-};
-
-Heap.prototype.size = function () {
-  return this._nodes.length;
-};
-
-Heap.prototype.isEmpty = function () {
-  return this.size() === 0;
-};
-
-Heap.prototype.clear = function () {
-  this._nodes = [];
-  this._leaf = null;
-};
-
-Heap.heapify = function (values, compare) {
-  if (!Array.isArray(values)) {
-    throw new Error("Heap.heapify expects an array of values");
+  pop() {
+    return this.extractRoot();
   }
 
-  if (typeof compare !== "function") {
-    throw new Error("Heap.heapify expects a compare function");
+  sort() {
+    for (let i = this.size() - 1; i > 0; i -= 1) {
+      this._swap(0, i);
+      this._heapifyDownUntil(i);
+    }
+    return this._nodes;
   }
 
-  return new Heap(compare, values).fix();
-};
+  fix() {
+    for (let i = Math.floor(this.size() / 2) - 1; i >= 0; i -= 1) {
+      this._heapifyDown(i);
+    }
 
-Heap.isHeapified = function (values, compare) {
-  return new Heap(compare, values).isValid();
-};
+    for (let i = Math.floor(this.size() / 2); i < this.size(); i += 1) {
+      const value = this._nodes[i];
+      if (this._leaf === null || this._compare(value, this._leaf) > 0) {
+        this._leaf = value;
+      }
+    }
 
-function PriorityQueue(compare, _values) {
-  if (typeof compare !== "function") {
-    throw new Error("PriorityQueue constructor expects a compare function");
+    return this;
   }
 
-  this._heap = new Heap(compare, _values);
+  isValid() {
+    const isValidRecursive = (parentIndex) => {
+      let isValidLeft = true;
+      let isValidRight = true;
 
-  if (_values) {
-    this._heap.fix();
+      if (this._hasLeftChild(parentIndex)) {
+        const leftChildIndex = parentIndex * 2 + 1;
+        if (this._compareAt(parentIndex, leftChildIndex) > 0) {
+          return false;
+        }
+        isValidLeft = isValidRecursive(leftChildIndex);
+      }
+
+      if (this._hasRightChild(parentIndex)) {
+        const rightChildIndex = parentIndex * 2 + 2;
+        if (this._compareAt(parentIndex, rightChildIndex) > 0) {
+          return false;
+        }
+        isValidRight = isValidRecursive(rightChildIndex);
+      }
+
+      return isValidLeft && isValidRight;
+    };
+
+    return isValidRecursive(0);
+  }
+
+  clone() {
+    return new Heap(this._compare, this._nodes.slice(), this._leaf);
+  }
+
+  root() {
+    if (this.isEmpty()) {
+      return null;
+    }
+
+    return this._nodes[0];
+  }
+
+  top() {
+    return this.root();
+  }
+
+  leaf() {
+    return this._leaf;
+  }
+
+  size() {
+    return this._nodes.length;
+  }
+
+  isEmpty() {
+    return this.size() === 0;
+  }
+
+  clear() {
+    this._nodes = [];
+    this._leaf = null;
+  }
+
+  [Symbol.iterator]() {
+    let size = this.size();
+    return {
+      next: () => {
+        size -= 1;
+        return {
+          value: this.pop(),
+          done: size === -1,
+        };
+      },
+    };
+  }
+
+  static heapify(values, compare) {
+    if (!Array.isArray(values)) {
+      throw new Error("Heap.heapify expects an array of values");
+    }
+
+    if (typeof compare !== "function") {
+      throw new Error("Heap.heapify expects a compare function");
+    }
+
+    return new Heap(compare, values).fix();
+  }
+
+  static isHeapified(values, compare) {
+    return new Heap(compare, values).isValid();
   }
 }
 
-PriorityQueue.fromArray = function (values, compare) {
-  return new PriorityQueue(compare, values);
-};
-
-PriorityQueue.prototype.front = function () {
-  return this._heap.root();
-};
-
-PriorityQueue.prototype.push = function (value) {
-  return this._heap.insert(value);
-};
-
-PriorityQueue.prototype.pop = function () {
-  return this._heap.extractRoot();
-};
-
-PriorityQueue.prototype.remove = function (cb) {
-  if (typeof cb !== "function") {
-    throw new Error("PriorityQueue remove expects a callback");
-  }
-
-  const removed = [];
-  const dequeued = [];
-  while (!this.isEmpty()) {
-    const popped = this.pop();
-    if (cb(popped)) {
-      removed.push(popped);
-    } else {
-      dequeued.push(popped);
+class PriorityQueue {
+  constructor(compare, _values) {
+    if (typeof compare !== "function") {
+      throw new Error("PriorityQueue constructor expects a compare function");
+    }
+    this._heap = new Heap(compare, _values);
+    if (_values) {
+      this._heap.fix();
     }
   }
 
-  dequeued.forEach((val) => this.push(val));
-  return removed;
-};
+  front() {
+    return this._heap.root();
+  }
 
-PriorityQueue.prototype.size = function () {
-  return this._heap.size();
-};
+  back() {
+    return this._heap.leaf();
+  }
 
-PriorityQueue.prototype.isEmpty = function () {
-  return this._heap.isEmpty();
-};
+  enqueue(value) {
+    return this._heap.insert(value);
+  }
 
-PriorityQueue.prototype.clear = function () {
-  this._heap.clear();
-};
+  push(value) {
+    return this.enqueue(value);
+  }
 
-PriorityQueue.prototype.toArray = function () {
-  return this._heap.clone().sort().reverse();
-};
+  dequeue() {
+    return this._heap.extractRoot();
+  }
 
-function Queue(elements) {
-  this._elements = Array.isArray(elements) ? elements : [];
-  this._offset = 0;
+  pop() {
+    return this.dequeue();
+  }
+
+  remove(cb) {
+    if (typeof cb !== "function") {
+      throw new Error("PriorityQueue remove expects a callback");
+    }
+
+    const removed = [];
+    const dequeued = [];
+    while (!this.isEmpty()) {
+      const popped = this.pop();
+      if (cb(popped)) {
+        removed.push(popped);
+      } else {
+        dequeued.push(popped);
+      }
+    }
+
+    dequeued.forEach((val) => this.push(val));
+    return removed;
+  }
+
+  size() {
+    return this._heap.size();
+  }
+
+  isEmpty() {
+    return this._heap.isEmpty();
+  }
+
+  clear() {
+    this._heap.clear();
+  }
+
+  toArray() {
+    return this._heap.clone().sort().reverse();
+  }
+
+  [Symbol.iterator]() {
+    let size = this.size();
+    return {
+      next: () => {
+        size -= 1;
+        return {
+          value: this.pop(),
+          done: size === -1,
+        };
+      },
+    };
+  }
+
+  static fromArray(values, compare) {
+    return new PriorityQueue(compare, values);
+  }
 }
 
-Queue.prototype.push = function (element) {
-  this._elements.push(element);
-  return this;
-};
+class Queue {
+  constructor(elements) {
+    this._elements = Array.isArray(elements) ? elements : [];
+    this._offset = 0;
+  }
 
-Queue.prototype.pop = function () {
-  if (this.size() === 0) return null;
+  enqueue(element) {
+    this._elements.push(element);
+    return this;
+  }
 
-  const first = this.front();
-  this._offset += 1;
+  push(element) {
+    return this.enqueue(element);
+  }
 
-  if (this._offset * 2 < this._elements.length) return first;
+  dequeue() {
+    if (this.size() === 0) return null;
 
-  this._elements = this._elements.slice(this._offset);
-  this._offset = 0;
-  return first;
-};
+    const first = this.front();
+    this._offset += 1;
 
-Queue.prototype.front = function () {
-  return this.size() > 0 ? this._elements[this._offset] : null;
-};
+    if (this._offset * 2 < this._elements.length) return first;
 
-Queue.prototype.back = function () {
-  return this.size() > 0 ? this._elements[this._elements.length - 1] : null;
-};
+    this._elements = this._elements.slice(this._offset);
+    this._offset = 0;
+    return first;
+  }
 
-Queue.prototype.size = function () {
-  return this._elements.length - this._offset;
-};
+  pop() {
+    return this.dequeue();
+  }
 
-Queue.prototype.isEmpty = function () {
-  return this.size() === 0;
-};
+  front() {
+    return this.size() > 0 ? this._elements[this._offset] : null;
+  }
 
-Queue.prototype.toArray = function () {
-  return this._elements.slice(this._offset);
-};
+  back() {
+    return this.size() > 0 ? this._elements[this._elements.length - 1] : null;
+  }
 
-Queue.prototype.clear = function () {
-  this._elements = [];
-  this._offset = 0;
-};
+  size() {
+    return this._elements.length - this._offset;
+  }
 
-Queue.prototype.clone = function () {
-  return new Queue(this._elements.slice(this._offset));
-};
+  isEmpty() {
+    return this.size() === 0;
+  }
 
-Queue.fromArray = function (elements) {
-  return new Queue(elements);
-};
+  toArray() {
+    return this._elements.slice(this._offset);
+  }
+
+  clear() {
+    this._elements = [];
+    this._offset = 0;
+  }
+
+  clone() {
+    return new Queue(this._elements.slice(this._offset));
+  }
+
+  static fromArray(elements) {
+    return new Queue(elements);
+  }
+}
 
 // use when you need to repeatedly query n choose k modulo MOD
-function BinomialCoefficientCalculator(n) {
-  let fact = new Array(n + 1).fill(1n);
+class BinomialCoefficientCalculator {
+  constructor(n) {
+    let fact = new Array(n + 1).fill(1n);
 
-  for (let i = 2; i < fact.length; ++i) {
-    fact[i] = (fact[i - 1] * BigInt(i)) % MOD;
+    for (let i = 2; i < fact.length; ++i) {
+      fact[i] = (fact[i - 1] * BigInt(i)) % MOD;
+    }
+
+    let invFact = new Array(n + 1).fill(1n);
+
+    invFact[invFact.length - 1] = binPowMod(fact[fact.length - 1], MOD - 2n);
+
+    for (let i = invFact.length - 2; i >= 0; --i)
+      invFact[i] = (invFact[i + 1] * BigInt(i + 1)) % MOD;
+
+    this._fact = fact;
+    this._invFact = invFact;
   }
 
-  let invFact = new Array(n + 1).fill(1n);
+  query(n, k) {
+    if (k > n) return 0n;
 
-  invFact[invFact.length - 1] = binPowMod(fact[fact.length - 1], MOD - 2n);
+    n = Number(n);
+    k = Number(k);
 
-  for (let i = invFact.length - 2; i >= 0; --i)
-    invFact[i] = (invFact[i + 1] * BigInt(i + 1)) % MOD;
-
-  this._fact = fact;
-  this._invFact = invFact;
+    return (
+      ((((this._fact[n] * this._invFact[k]) % MOD) * this._invFact[n - k]) %
+        MOD) %
+      MOD
+    );
+  }
 }
 
-BinomialCoefficientCalculator.prototype.query = function (n, k) {
-  if (k > n) return 0n;
+class SegmentTree {
+  constructor(n) {
+    this.n = n;
+    this.tree = new Array(4 * n).fill(0);
+  }
 
-  n = Number(n);
-  k = Number(k);
+  update(index, value) {
+    return this._update(1, 0, this.n - 1, index, value);
+  }
 
-  return (
-    ((((this._fact[n] * this._invFact[k]) % MOD) * this._invFact[n - k]) %
-      MOD) %
-    MOD
-  );
+  _update(v, tl, tr, pos, new_val) {
+    if (tl == tr) {
+      this.tree[v] = new_val;
+    } else {
+      let tm = Math.floor((tl + tr) / 2);
+
+      if (pos <= tm) {
+        this._update(v * 2, tl, tm, pos, new_val);
+      } else {
+        this._update(v * 2 + 1, tm + 1, tr, pos, new_val);
+      }
+
+      this.tree[v] = this.tree[v * 2] + this.tree[v * 2 + 1];
+    }
+  }
+
+  sum(l, r) {
+    return this._sum(1, 0, this.n - 1, l, r);
+  }
+
+  _sum(v, tl, tr, l, r) {
+    if (l > r) return 0;
+
+    if (l == tl && r == tr) {
+      return this.tree[v];
+    }
+
+    let tm = Math.floor((tl + tr) / 2);
+
+    return (
+      this._sum(v * 2, tl, tm, l, min(r, tm)) +
+      this._sum(v * 2 + 1, tm + 1, tr, max(l, tm + 1), r)
+    );
+  }
+}
+
+const solve = () => {
 };
 
-function solve() {
-  let n = getNum();
-  let k = getNum();
-  let m = getNum();
-  let s = getStr();
-  let found = 0;
-  let counts = new Array(26).fill(false);
-  let ans = [];
-  for (let i = 0; i < m; ++i) {
-    let ch = s.charCodeAt(i) - 97;
- 
-    counts[ch] = true;
- 
-    let count = 0;
- 
-    for (let j = 0; j < 26; ++j) {
-      if (counts[j]) {
-        ++count;
-      }
-    }
- 
-    if (count === k) {
-      ans.push(String.fromCharCode(97 + ch));
- 
-      ++found;
- 
-      for (let j = 0; j < 26; ++j) {
-        counts[j] = false;
-      }
-    }
- 
-    if (found === n) {
-      return console.log("YES");
-    }
-  }
- 
-  for (let i = 0; i < k; ++i) {
-    if (!counts[i]) {
-      while (ans.length < n)
-        ans.push(String.fromCharCode(97 + i));
-      break;
-    }
-  }
- 
-  console.log("NO");
-  console.log(ans.join(''));
-}
-
-rl.on("close", function () {
+rl.on("close", () => {
   for (let line of lines) {
     let tokens = line.split(/\s+/);
 
@@ -758,7 +782,7 @@ rl.on("close", function () {
       input.push(token);
     }
   }
-  
+
   let numTests = getNum();
 
   while (numTests--) solve();

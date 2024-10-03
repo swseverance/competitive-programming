@@ -4,7 +4,7 @@ let path = require("path");
 clearInput();
 clearOutput();
 
-let NUM_TESTS = 20;
+let NUM_TESTS = 1;
 
 writeToInput(NUM_TESTS);
 
@@ -13,16 +13,42 @@ for (let testCase = 0; testCase < NUM_TESTS; ++testCase) {
 }
 
 function createTest() {
-  let n = randomNumber(1, 20);
-  
+  let n = 100;
+  let arr = [];
+  for (let i = 0; i < n; ++i) arr.push(randomNumber(-10, 10));
+  let q = 7;
+  let queries = [];
+  for (let i = 0; i < q; ++i) {
+    let leftIndex = randomNumber(0, n - 1);
+    let rightIndex = Math.min(n - 1, leftIndex + randomNumber(0, 4));
+    queries.push([leftIndex, rightIndex]);
+  }
 
+  writeToInput(n);
+  writeToInput(arr.join(" "));
+  writeToInput(q);
+  for (let query of queries) {
+    writeToInput(query.join(' '));
+  }
 
-  writeToInput(`${a} ${b} ${c}`);
-  writeToOutput(s);
+  for (let ans of solve(arr, queries)) {
+    writeToOutput(ans);
+  }
 }
 
-function solve(a) {
-  return Math.max(...a);
+function solve(arr, queries) {
+  let ans = [];
+
+  for (let [l, r] of queries) {
+    let sum = 0;
+
+    for (let i = l; i <= r; ++i)
+      sum += arr[i];
+
+    ans.push(sum);
+  }
+
+  return ans;
 }
 
 function arrayOfRandomNumbers(length, min, max) {

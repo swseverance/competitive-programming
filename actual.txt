@@ -1,5 +1,12 @@
+NO
+YES
+YES
+YES
+YES
 YES
 NO
-ba
 NO
-cbc
+YES
+NO
+NO
+NO
