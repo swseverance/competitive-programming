@@ -772,11 +772,47 @@ class SegmentTree {
 }
 
 const solve = () => {
+  let n = getNum();
+  let a = getInts(n);
+  let map = {};
+  let set = new Set();
+  for (let i = 0; i < n; ++i) {
+    if (map[a[i]] === undefined) map[a[i]] = 0n;
+    ++map[a[i]];
+    set.add(a[i]);
+  }
+  let ans = 0n;
+  for (let el of set) {
+    ans += binomialCoefficient(map[el], 3n);
+    if (map[el + 1n]) {
+      ans +=
+        binomialCoefficient(map[el], 1n) *
+        binomialCoefficient(map[el + 1n], 2n);
+      ans +=
+        binomialCoefficient(map[el], 2n) *
+        binomialCoefficient(map[el + 1n], 1n);
+    }
+    if (map[el + 2n]) {
+      ans +=
+        binomialCoefficient(map[el], 1n) *
+        binomialCoefficient(map[el + 2n], 2n);
+      ans +=
+        binomialCoefficient(map[el], 2n) *
+        binomialCoefficient(map[el + 2n], 1n);
+    }
+    if (map[el + 1n] && map[el + 2n]) {
+      ans +=
+        binomialCoefficient(map[el], 1n) *
+        binomialCoefficient(map[el + 1n], 1n) *
+        binomialCoefficient(map[el + 2n], 1n);
+    }
+  }
+  console.log(ans.toString());
 };
 
 rl.on("close", () => {
   for (let line of lines) {
-    let tokens = line.split(/\s+/);
+    let tokens = line.split(/\s+/).filter(Boolean);
 
     for (let token of tokens) {
       input.push(token);
