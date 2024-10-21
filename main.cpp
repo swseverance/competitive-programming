@@ -2,56 +2,42 @@
 
 #define int long long
 #define INF 0x3f3f3f3f
+#define MOD 1000000007
 
 using namespace std;
 
+int ceil(int a, int b) { return (a + b - 1) / b; }
+
 int sum_range(int from, int to) {
+  if (from > to)
+    return sum_range(to, from);
   return (to * (to + 1)) / 2 - (from * (from - 1)) / 2;
 }
 
-vector<int> divisors(int n) {
-  vector<int> res;
+int bin_pow_mod(int a, int b) {
+  int r = 1;
 
-  for (int i = 1; i * i <= n; ++i) {
-    if (n % i == 0) {
-      int j = n / i;
-      res.push_back(i);
-      if (j != i)
-        res.push_back(j);
-    }
+  while (b > 0) {
+    if (b & 1)
+      r = (r * a) % MOD;
+    b /= 2;
+    a = (a * a) % MOD;
   }
 
-  sort(res.begin(), res.end());
+  return r;
+};
 
-  return res;
+int gcd (int a, int b) {
+  while (b) {
+    int tmp = a % b;
+    a = b;
+    b = tmp;
+  }
+  return a;
 };
 
 void solve() {
-  int p, q;
-  cin >> p >> q;
-  if (p % q) {
-    cout << p << endl;
-  } else {
-    int ans = 0;
-    vector<int> d = divisors(q);
-    for (auto divisor : d) {
-      if (divisor == 1)
-        continue;
-      int temp_p = p;
-      while (temp_p % divisor == 0)
-        temp_p /= divisor;
-      int temp_q = q;
-      int count = 0;
-      while (temp_q % divisor == 0) {
-        temp_q /= divisor;
-        ++count;
-      }
-      for (int i = 0; i < count - 1; ++i)
-        temp_p *= divisor;
-      ans = max(ans, temp_p);
-    }
-    cout << ans << endl;
-  }
+  
 }
 
 int32_t main() {

@@ -4,7 +4,7 @@ let path = require("path");
 clearInput();
 clearOutput();
 
-let NUM_TESTS = 1;
+let NUM_TESTS = 30;
 
 writeToInput(NUM_TESTS);
 
@@ -13,42 +13,29 @@ for (let testCase = 0; testCase < NUM_TESTS; ++testCase) {
 }
 
 function createTest() {
-  let n = 100;
-  let arr = [];
-  for (let i = 0; i < n; ++i) arr.push(randomNumber(-10, 10));
-  let q = 7;
-  let queries = [];
-  for (let i = 0; i < q; ++i) {
-    let leftIndex = randomNumber(0, n - 1);
-    let rightIndex = Math.min(n - 1, leftIndex + randomNumber(0, 4));
-    queries.push([leftIndex, rightIndex]);
-  }
-
-  writeToInput(n);
-  writeToInput(arr.join(" "));
-  writeToInput(q);
-  for (let query of queries) {
-    writeToInput(query.join(' '));
-  }
-
-  for (let ans of solve(arr, queries)) {
-    writeToOutput(ans);
-  }
+  let l = randomNumber(1, 100);
+  let r = l + randomNumber(0, 100);
+  writeToInput(l + ' ' + r);
+  writeToOutput(solve(l, r));
 }
 
-function solve(arr, queries) {
-  let ans = [];
+function solve(l, r) {
+  for (let a = 1; a <= 2 * r; ++a) {
+    let every = true;
 
-  for (let [l, r] of queries) {
-    let sum = 0;
+    for (let x = l; x <= r; ++x) {
+      if (2 * (x % a) >= a) {
+        // noop
+      } else {
+        every = false;
+      }
+    }
 
-    for (let i = l; i <= r; ++i)
-      sum += arr[i];
-
-    ans.push(sum);
+    if (every)
+      return "YES";
   }
 
-  return ans;
+  return "NO";
 }
 
 function arrayOfRandomNumbers(length, min, max) {

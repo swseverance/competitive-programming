@@ -56,7 +56,9 @@ const abs = (a) => {
 };
 
 const sumRange = (from, to) =>
-  (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
+  from > to
+    ? sumRange(to, from)
+    : (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
 
 // a ^ b
 const binPow = (a, b) => {
@@ -135,27 +137,6 @@ const binomialCoefficient = (n, k) => {
   }
 
   return result;
-};
-
-/**
- * the array is strictly increasing up to the
- * maximum and then strictly decreasing
- */
-const findMaximumInUnimodalArray = (array) => {
-  let left = 0;
-  let right = array.length - 1;
-
-  while (left < right) {
-    let mid = Math.floor((left + right) / 2);
-
-    if (array[mid] < array[mid + 1]) {
-      left = mid + 1;
-    } else {
-      right = mid;
-    }
-  }
-
-  return array[left];
 };
 
 Array.prototype.min = function () {
@@ -772,42 +753,7 @@ class SegmentTree {
 }
 
 const solve = () => {
-  let n = getNum();
-  let a = getInts(n);
-  let map = {};
-  let set = new Set();
-  for (let i = 0; i < n; ++i) {
-    if (map[a[i]] === undefined) map[a[i]] = 0n;
-    ++map[a[i]];
-    set.add(a[i]);
-  }
-  let ans = 0n;
-  for (let el of set) {
-    ans += binomialCoefficient(map[el], 3n);
-    if (map[el + 1n]) {
-      ans +=
-        binomialCoefficient(map[el], 1n) *
-        binomialCoefficient(map[el + 1n], 2n);
-      ans +=
-        binomialCoefficient(map[el], 2n) *
-        binomialCoefficient(map[el + 1n], 1n);
-    }
-    if (map[el + 2n]) {
-      ans +=
-        binomialCoefficient(map[el], 1n) *
-        binomialCoefficient(map[el + 2n], 2n);
-      ans +=
-        binomialCoefficient(map[el], 2n) *
-        binomialCoefficient(map[el + 2n], 1n);
-    }
-    if (map[el + 1n] && map[el + 2n]) {
-      ans +=
-        binomialCoefficient(map[el], 1n) *
-        binomialCoefficient(map[el + 1n], 1n) *
-        binomialCoefficient(map[el + 2n], 1n);
-    }
-  }
-  console.log(ans.toString());
+  
 };
 
 rl.on("close", () => {
