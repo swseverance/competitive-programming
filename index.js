@@ -1,9 +1,9 @@
 "use strict";
 
-const readline = require("readline");
-const fs = require("fs");
+let readline = require("readline");
+let fs = require("fs");
 
-const rl = readline.createInterface({
+let rl = readline.createInterface({
   input: process.argv.includes("DEBUG")
     ? fs.createReadStream("input.txt")
     : process.stdin,
@@ -19,49 +19,49 @@ let MOD = 1000000007n;
 let MAX_BIG_INT = 9223372036854775807n;
 let MIN_BIG_INT = -9223372036854775807n;
 
-const getNum = () => parseFloat(input[i++]);
+let getNum = () => parseFloat(input[i++]);
 
-const getStr = () => input[i++];
+let getStr = () => input[i++];
 
-const getInt = () => BigInt(input[i++]);
+let getInt = () => BigInt(input[i++]);
 
-const getNums = (n) => Array.from({ length: n }, getNum);
+let getNums = (n) => Array.from({ length: n }, getNum);
 
-const getStrs = (n) => Array.from({ length: n }, getStr);
+let getStrs = (n) => Array.from({ length: n }, getStr);
 
-const getInts = (n) => Array.from({ length: n }, getInt);
+let getInts = (n) => Array.from({ length: n }, getInt);
 
-const nonDecreasing = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+let nonDecreasing = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-const gcd = (a, b) => {
+let gcd = (a, b) => {
   while (b !== 0n) {
-    const tmp = a % b;
+    let tmp = a % b;
     a = b;
     b = tmp;
   }
   return a;
 };
 
-const lcm = (a, b) => (a * b) / gcd(a, b);
+let lcm = (a, b) => (a * b) / gcd(a, b);
 
-const min = (a, b) => (a < b ? a : b);
+let min = (a, b) => (a < b ? a : b);
 
-const max = (a, b) => (a > b ? a : b);
+let max = (a, b) => (a > b ? a : b);
 
-const ceil = (a, b) => (a + b - 1n) / b;
+let ceil = (a, b) => (a + b - 1n) / b;
 
-const abs = (a) => {
+let abs = (a) => {
   if (a === 0n || a === -0n) return 0n;
   return a > 0n ? a : -a;
 };
 
-const sumRange = (from, to) =>
+let sumRange = (from, to) =>
   from > to
     ? sumRange(to, from)
     : (to * (to + 1n)) / 2n - (from * (from - 1n)) / 2n;
 
 // a ^ b
-const binPow = (a, b) => {
+let binPow = (a, b) => {
   if (b === 0n) return 1n;
   let res = binPow(a, b / 2n);
   if (b % 2n === 1n) return res * res * a;
@@ -69,7 +69,7 @@ const binPow = (a, b) => {
 };
 
 // a ^ b % MOD
-const binPowMod = (a, b) => {
+let binPowMod = (a, b) => {
   let r = 1n;
 
   while (b > 0n) {
@@ -81,7 +81,7 @@ const binPowMod = (a, b) => {
   return r;
 };
 
-const sqrt = (a) => {
+let sqrt = (a) => {
   if (a < 0n) {
     throw new RangeError(
       "Square root of negative numbers is not defined for BigInt."
@@ -107,12 +107,12 @@ const sqrt = (a) => {
   return x;
 };
 
-const divisors = (n) => {
-  const res = [];
+let divisors = (n) => {
+  let res = [];
 
   for (let i = 1n; i * i <= n; ++i) {
     if (n % i === 0n) {
-      const j = n / i;
+      let j = n / i;
       res.push(i);
       if (j !== i) res.push(j);
     }
@@ -124,7 +124,7 @@ const divisors = (n) => {
 };
 
 // n choose k
-const binomialCoefficient = (n, k) => {
+let binomialCoefficient = (n, k) => {
   if (k > n) return 0n;
 
   if (k === 0n || k === n) return 1n;
@@ -171,7 +171,7 @@ Array.prototype.lowerbound = function (value) {
   let index = this.length;
 
   for (let left = 0, right = this.length - 1; left <= right; ) {
-    const mid = Math.floor((left + right) / 2);
+    let mid = Math.floor((left + right) / 2);
 
     if (this[mid] >= value) {
       index = mid;
@@ -189,7 +189,7 @@ Array.prototype.upperbound = function (value) {
   let index = this.length;
 
   for (let left = 0, right = this.length - 1; left <= right; ) {
-    const mid = Math.floor((left + right) / 2);
+    let mid = Math.floor((left + right) / 2);
 
     if (this[mid] > value) {
       index = mid;
@@ -215,7 +215,7 @@ Array.prototype.count = function (e) {
 };
 
 Array.prototype.swap = function (i, j) {
-  const value = this[i];
+  let value = this[i];
   this[i] = this[j];
   this[j] = value;
   return this;
@@ -264,12 +264,12 @@ class Heap {
   }
 
   _hasLeftChild(parentIndex) {
-    const leftChildIndex = parentIndex * 2 + 1;
+    let leftChildIndex = parentIndex * 2 + 1;
     return leftChildIndex < this.size();
   }
 
   _hasRightChild(parentIndex) {
-    const rightChildIndex = parentIndex * 2 + 2;
+    let rightChildIndex = parentIndex * 2 + 2;
     return rightChildIndex < this.size();
   }
 
@@ -278,7 +278,7 @@ class Heap {
   }
 
   _swap(i, j) {
-    const temp = this._nodes[i];
+    let temp = this._nodes[i];
     this._nodes[i] = this._nodes[j];
     this._nodes[j] = temp;
   }
@@ -300,8 +300,8 @@ class Heap {
       return -1;
     }
 
-    const leftChildIndex = parentIndex * 2 + 1;
-    const rightChildIndex = parentIndex * 2 + 2;
+    let leftChildIndex = parentIndex * 2 + 1;
+    let rightChildIndex = parentIndex * 2 + 2;
 
     if (!this._hasLeftChild(parentIndex)) {
       return rightChildIndex;
@@ -311,12 +311,12 @@ class Heap {
       return leftChildIndex;
     }
 
-    const compare = this._compareAt(leftChildIndex, rightChildIndex);
+    let compare = this._compareAt(leftChildIndex, rightChildIndex);
     return compare > 0 ? rightChildIndex : leftChildIndex;
   }
 
   _compareChildrenBefore(index, leftChildIndex, rightChildIndex) {
-    const compare = this._compareAt(rightChildIndex, leftChildIndex);
+    let compare = this._compareAt(rightChildIndex, leftChildIndex);
 
     if (compare <= 0 && rightChildIndex < index) {
       return rightChildIndex;
@@ -388,7 +388,7 @@ class Heap {
       return null;
     }
 
-    const root = this.root();
+    let root = this.root();
     this._nodes[0] = this._nodes[this.size() - 1];
     this._nodes.pop();
     this._heapifyDown(0);
@@ -418,7 +418,7 @@ class Heap {
     }
 
     for (let i = Math.floor(this.size() / 2); i < this.size(); i += 1) {
-      const value = this._nodes[i];
+      let value = this._nodes[i];
       if (this._leaf === null || this._compare(value, this._leaf) > 0) {
         this._leaf = value;
       }
@@ -428,12 +428,12 @@ class Heap {
   }
 
   isValid() {
-    const isValidRecursive = (parentIndex) => {
+    let isValidRecursive = (parentIndex) => {
       let isValidLeft = true;
       let isValidRight = true;
 
       if (this._hasLeftChild(parentIndex)) {
-        const leftChildIndex = parentIndex * 2 + 1;
+        let leftChildIndex = parentIndex * 2 + 1;
         if (this._compareAt(parentIndex, leftChildIndex) > 0) {
           return false;
         }
@@ -441,7 +441,7 @@ class Heap {
       }
 
       if (this._hasRightChild(parentIndex)) {
-        const rightChildIndex = parentIndex * 2 + 2;
+        let rightChildIndex = parentIndex * 2 + 2;
         if (this._compareAt(parentIndex, rightChildIndex) > 0) {
           return false;
         }
@@ -557,10 +557,10 @@ class PriorityQueue {
       throw new Error("PriorityQueue remove expects a callback");
     }
 
-    const removed = [];
-    const dequeued = [];
+    let removed = [];
+    let dequeued = [];
     while (!this.isEmpty()) {
-      const popped = this.pop();
+      let popped = this.pop();
       if (cb(popped)) {
         removed.push(popped);
       } else {
@@ -624,7 +624,7 @@ class Queue {
   dequeue() {
     if (this.size() === 0) return null;
 
-    const first = this.front();
+    let first = this.front();
     this._offset += 1;
 
     if (this._offset * 2 < this._elements.length) return first;
@@ -752,7 +752,7 @@ class SegmentTree {
   }
 }
 
-const solve = () => {
+let solve = () => {
   
 };
 

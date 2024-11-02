@@ -27,7 +27,7 @@ int bin_pow_mod(int a, int b) {
   return r;
 };
 
-int gcd (int a, int b) {
+int gcd(int a, int b) {
   while (b) {
     int tmp = a % b;
     a = b;
