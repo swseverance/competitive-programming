@@ -36,8 +36,48 @@ int gcd(int a, int b) {
   return a;
 };
 
+bool check(string &s, int i) {
+  if (i + 3 < s.size()) {
+    return (s[i] == '1' && s[i + 1] == '1' && s[i + 2] == '0' &&
+            s[i + 3] == '0');
+  }
+  return false;
+};
+
 void solve() {
-  
+  string s;
+  cin >> s;
+
+  int q;
+  cin >> q;
+
+  unordered_set<int> set;
+
+  for (int i = 0; i < s.size(); ++i) {
+    if (check(s, i)) {
+      set.insert(i);
+    }
+  }
+
+  for (int i = 0; i < q; ++i) {
+    int index;
+    cin >> index;
+    --index;
+
+    int ch;
+    cin >> ch;
+
+    s[index] = ch == 1 ? '1' : '0';
+
+    for (int j = index; j >= 0 && j > index - 4; --j) {
+      set.erase(j);
+      if (check(s, j)) {
+        set.insert(j);
+      }
+    }
+
+    cout << (set.size() ? "YES" : "NO") << endl;
+  }
 }
 
 int32_t main() {

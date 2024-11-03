@@ -752,8 +752,15 @@ class SegmentTree {
   }
 }
 
+/**
+ * !!!WARNING!!!
+ * 
+ * only use JS in a contest ONLY as a last resort to avoid
+ * possible TLE on solutions that will get accepted by
+ * using C++
+ */
 let solve = () => {
-  
+
 };
 
 rl.on("close", () => {
