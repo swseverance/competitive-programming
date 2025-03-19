@@ -1,7 +1,5 @@
 #include <bits/stdc++.h>
 
-#define int long long
-#define INF 0x3f3f3f3f
 #define MOD 1000000007
 
 using namespace std;
@@ -36,48 +34,75 @@ int gcd(int a, int b) {
   return a;
 };
 
-bool check(string &s, int i) {
-  if (i + 3 < s.size()) {
-    return (s[i] == '1' && s[i + 1] == '1' && s[i + 2] == '0' &&
-            s[i + 3] == '0');
+vector<int> divisors(int n) {
+  set<int> set;
+
+  for (int i = 1; i * i <= n; ++i) {
+    if (n % i == 0) {
+      int j = n / i;
+      set.insert(i);
+      if (j != i)
+        set.insert(j);
+    }
   }
-  return false;
+
+  return {set.begin(), set.end()};
 };
 
-void solve() {
-  string s;
-  cin >> s;
+int square_root(int n) {
+  int ans = 0;
 
-  int q;
-  cin >> q;
-
-  unordered_set<int> set;
-
-  for (int i = 0; i < s.size(); ++i) {
-    if (check(s, i)) {
-      set.insert(i);
+  for (int k = 1 << 30; k != 0; k /= 2) {
+    if ((ans + k) * (ans + k) <= n) {
+      ans += k;
     }
   }
 
-  for (int i = 0; i < q; ++i) {
-    int index;
-    cin >> index;
-    --index;
+  return ans;
+}
 
-    int ch;
-    cin >> ch;
+void solve() {
+  int n, m;
+  cin >> n >> m;
 
-    s[index] = ch == 1 ? '1' : '0';
+  int a[n][m];
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < m; ++j) {
+      cin >> a[i][j];
+    }
+  }
 
-    for (int j = index; j >= 0 && j > index - 4; --j) {
-      set.erase(j);
-      if (check(s, j)) {
-        set.insert(j);
+  set<int> ones;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < m; ++j) {
+      ones.insert(a[i][j]);
+    }
+  }
+
+  set<int> twos;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < m; ++j) {
+      bool adjacent = false;
+      if (i > 0 && a[i - 1][j] == a[i][j])
+        adjacent = true;
+      if (j > 0 && a[i][j - 1] == a[i][j])
+        adjacent = true;
+      if (adjacent) {
+        ones.erase(a[i][j]);
+        twos.insert(a[i][j]);
       }
     }
-
-    cout << (set.size() ? "YES" : "NO") << endl;
   }
+
+  int ans = INT_MAX;
+  for (auto it = ones.begin(); it != ones.end(); ++it) {
+    ans = min(ans, (int)(ones.size() - 1 + 2 * twos.size()));
+  }
+  for (auto it = twos.begin(); it != twos.end(); ++it) {
+    ans = min(ans, (int)(ones.size() + 2 * (twos.size() - 1)));
+  }
+
+  cout << ans << endl;
 }
 
 int32_t main() {

@@ -14,5 +14,12 @@ elif [ "$1" == "js" ]; then
     node index.js < input.txt > actual.txt
     npm test
   fi
+elif [ "$1" == "c" ]; then
+  if [ "$2" == "debug" ]; then
+    cc -o main.out main.c && ./main.out < input.txt
+  else
+    cc -o main.out main.c && ./main.out < input.txt > actual.txt
+    npm test
+  fi
 fi
 

@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",               
+    "module": "ESNext",                
+    "strict": true,                     
+    "esModuleInterop": true,            
+    "skipLibCheck": true,               
+    "forceConsistentCasingInFileNames": true,
+    "sourceMap": true,                  
+    "outDir": "./",                 
+    "moduleResolution": "Node",         
+    "allowJs": true,                     
+    "resolveJsonModule": true           
+  },
+  "include": ["index.ts"],                    
+  "exclude": ["node_modules"]     
+}
