@@ -9,8 +9,10 @@ if [ "$1" == "cpp" ]; then
   fi
 elif [ "$1" == "js" ]; then
   if [ "$2" == "debug" ]; then
+    npm run build
     node index.js < input.txt
   else
+    npm run build
     node index.js < input.txt > actual.txt
     npm test
   fi

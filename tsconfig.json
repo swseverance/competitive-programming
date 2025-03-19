@@ -12,6 +12,6 @@
     "allowJs": true,                     
     "resolveJsonModule": true           
   },
-  "include": ["index.ts"],                    
+  "include": ["index.ts", "input.ts", "utils.ts"],                    
   "exclude": ["node_modules"]     
 }
