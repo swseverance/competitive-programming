@@ -1,7 +1,7 @@
 {
   "scripts": {
     "build": "webpack",
-    "test": "node test.js",
+    "test": "node src/test.js",
     "counts": "node scripts/problem-counts.js",
     "generate-tests": "node scripts/generate-tests.js"
   },

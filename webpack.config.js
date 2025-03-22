@@ -1,12 +1,14 @@
+const TerserPlugin = require("terser-webpack-plugin");
+
 module.exports = {
   target: "node",
-  entry: "./index.ts",
+  entry: "./src/index.ts",
   output: {
     filename: "index.js",
-    path: require("path").resolve(__dirname),
+    path: require("path").resolve(__dirname, "dist"),
   },
   resolve: {
-    extensions: [".ts"],
+    extensions: [".ts", ".js"],
   },
   module: {
     rules: [
@@ -17,5 +19,12 @@ module.exports = {
       },
     ],
   },
-  mode: "production",
+  optimization: {
+    minimizer: [
+      new TerserPlugin({
+        extractComments: false,
+      }),
+    ],
+  },
+  mode: 'production'
 };
