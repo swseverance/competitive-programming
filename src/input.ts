@@ -1,12 +1,7 @@
-"use strict";
-
 import { createInterface } from "readline";
-import { createReadStream } from "fs";
 
 const rl = createInterface({
-  input: process.argv.includes("DEBUG")
-    ? createReadStream("input.txt")
-    : process.stdin,
+  input: process.stdin
 });
 
 const lines: string[] = [];
