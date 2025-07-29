@@ -24,7 +24,7 @@ export const getStrs = (n: number) => Array.from({ length: n }, getStr);
 
 export const getInts = (n: number) => Array.from({ length: n }, getInt);
 
-export const runTest = (solve: () => void): void => {
+export const runTests = (solve: () => void, single: boolean): void => {
   rl.on("close", () => {
     for (let line of lines) {
       let tokens = line.split(/\s+/).filter(Boolean);
@@ -34,21 +34,7 @@ export const runTest = (solve: () => void): void => {
       }
     }
 
-    solve();
-  });
-};
-
-export const runTests = (solve: () => void): void => {
-  rl.on("close", () => {
-    for (let line of lines) {
-      let tokens = line.split(/\s+/).filter(Boolean);
-
-      for (let token of tokens) {
-        input.push(token);
-      }
-    }
-
-    let numTests = getNum();
+    let numTests = single ? 1 : getNum();
 
     while (numTests--) solve();
   });
