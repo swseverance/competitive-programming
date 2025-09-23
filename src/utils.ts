@@ -173,3 +173,16 @@ export const divisorsBigInt = (n: bigint): bigint[] => {
 export const modNumbers = (n: number, m: number): number => ((n % m) + m) % m;
 
 export const modBigInts = (n: bigint, m: bigint): bigint => ((n % m) + m) % m;
+
+export const isPrime = (n: number): boolean => {
+  if (n <= 1) return false;
+  if (n === 2) return true;
+  if (n % 2 === 0) return false;
+
+  const sqrt = Math.sqrt(n);
+  for (let i = 3; i <= sqrt; i += 2) {
+    if (n % i === 0) return false;
+  }
+
+  return true;
+}

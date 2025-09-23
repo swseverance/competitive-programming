@@ -1,28 +1,34 @@
-import { getNum, getNums, runTests } from "./input";
-import { numbersNonDecreasing } from "./utils";
-
-const SINGLE = false;
+import { getInt, getInts, getNum, getNums, runTests } from "./input";
+import { minBigInts, numbersNonDecreasing } from "./utils";
 
 runTests(() => {
   const n = getNum();
-  const k = getNum();
-  const h = getNums(n);
-  const initialHeight = h[k - 1];
-  h.sort(numbersNonDecreasing);
-  const startingIndex = h.indexOf(initialHeight);
-  let water = 1;
-  for (let i = startingIndex; i < n; ) {
-    let j = i + 1;
-    while (j < n && h[j] === h[i]) ++j;
-    if (j === n) break;
-    const diff = h[j] - h[i];
-    water += diff;
-    if (water > h[i] + 1) {
-      console.log("NO");
-      return;
-    }
-    i = j;
+  const a = getInts(n);
+  if (n % 2 === 0) {
+    a.push(0n);
   }
-
-  console.log("YES");
-}, SINGLE);
+  let ans = 0n;
+  for (let i = 1; i < n; i += 2) {
+    if (a[i - 1] > a[i]) {
+      const difference = a[i - 1] - a[i];
+      ans += difference;
+      a[i - 1] -= difference;
+    }
+    if (a[i + 1] > a[i]) {
+      const difference = a[i + 1] - a[i];
+      ans += difference;
+      a[i + 1] -= difference;
+    }
+    if (a[i - 1] + a[i + 1] > a[i]) {
+      let difference = a[i - 1] + a[i + 1] - a[i];
+      ans += difference;
+      const canTakeFromAPlusOne = minBigInts(difference, a[i + 1]);
+      a[i + 1] -= canTakeFromAPlusOne;
+      difference -= canTakeFromAPlusOne;
+      const canTakeFromAMinusOne = minBigInts(difference, a[i - 1]);
+      difference -= canTakeFromAMinusOne;
+      a[i - 1] -= canTakeFromAMinusOne;
+    }
+  }
+  console.log(ans.toString());
+});

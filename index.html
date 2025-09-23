@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,7 +7,48 @@
   </head>
   <body>
     <script>
-      
+      const divide = (wine, size) => {
+        const groups = [];
+        for (let i = 0; i < wine.length; i += size) {
+          groups.push(wine.slice(i, i + size));
+        }
+        return groups;
+      };
+
+      const people = [
+        null,
+        new Set(),
+        new Set(),
+        new Set(),
+        new Set(),
+        new Set(),
+        new Set(),
+        new Set(),
+        new Set(),
+        new Set(),
+        new Set()
+      ];
+
+      divide(
+        Array.from({ length: 1000 }, (_, i) => i + 1),
+        100
+      ).forEach((g, i) => {
+        for (const el of g) {
+          people[i + 1].add(el);
+        }
+
+        divide(g, 10).forEach((g, i) => {
+          for (const el of g) {
+            people[i + 1].add(el);
+          }
+
+          divide(g, 1).forEach((e, i) => {
+            for (const el of g) {
+              people[i + 1].add(el);
+            }
+          });
+        });
+      });
     </script>
   </body>
 </html>
