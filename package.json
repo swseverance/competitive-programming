@@ -1,21 +1,11 @@
 {
   "scripts": {
-    "build": "webpack",
-    "test": "node src/test.js",
-    "counts": "node scripts/problem-counts.js",
-    "generate-tests": "node scripts/generate-tests.js"
+    "test": "node test.js"
   },
   "dependencies": {
     "@datastructures-js/priority-queue": "^6.3.1",
     "@datastructures-js/queue": "^4.2.3",
-    "axios": "^1.7.4",
     "chalk": "^5.3.0",
     "console-table-printer": "^2.12.1"
-  },
-  "devDependencies": {
-    "prettier-plugin-organize-imports": "^4.1.0",
-    "ts-loader": "^9.5.2",
-    "webpack": "^5.98.0",
-    "webpack-cli": "^6.0.1"
   }
 }

@@ -1,42 +1,7 @@
-export const numbersNonDecreasing = (a: number, b: number): number =>
-  a < b ? -1 : a > b ? 1 : 0;
 
-export const bigIntsNonDecreasing = (a: bigint, b: bigint): number =>
-  a < b ? -1 : a > b ? 1 : 0;
 
-export const gcdNumbers = (a: number, b: number): number =>
-  b === 0 ? a : gcdNumbers(b, a % b);
 
-export const gcdBigInts = (a: bigint, b: bigint): bigint =>
-  b === 0n ? a : gcdBigInts(b, a % b);
 
-export const lcmNumbers = (a: number, b: number): number =>
-  (a * b) / gcdNumbers(a, b);
-
-export const lcmBigInts = (a: bigint, b: bigint): bigint =>
-  (a * b) / gcdBigInts(a, b);
-
-export const minNumbers = (a: number, b: number): number => (a < b ? a : b);
-
-export const minBigInts = (a: bigint, b: bigint): bigint => (a < b ? a : b);
-
-export const maxNumbers = (a: number, b: number): number => (a < b ? b : a);
-
-export const maxBigInts = (a: bigint, b: bigint): bigint => (a < b ? b : a);
-
-export const ceilNumbers = (a: number, b: number): number => Math.ceil(a / b);
-
-export const ceilBigInts = (a: bigint, b: bigint): bigint => (a + b - 1n) / b;
-
-export const absNumber = (a: number): number => {
-  if (a === 0 || a === -0) return 0;
-  return a > 0 ? a : -a;
-};
-
-export const absBigInt = (a: bigint): bigint => {
-  if (a === 0n || a === -0n) return 0n;
-  return a > 0n ? a : -a;
-};
 
 export const sumRangeNumbers = (from: number, to: number): number =>
   from > to
