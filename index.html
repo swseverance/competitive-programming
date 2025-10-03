@@ -7,48 +7,44 @@
   </head>
   <body>
     <script>
-      const divide = (wine, size) => {
-        const groups = [];
-        for (let i = 0; i < wine.length; i += size) {
-          groups.push(wine.slice(i, i + size));
-        }
-        return groups;
-      };
+      function solve(arr) {
+        if (arr.length === 0) return [[]]; // base case
 
-      const people = [
-        null,
-        new Set(),
-        new Set(),
-        new Set(),
-        new Set(),
-        new Set(),
-        new Set(),
-        new Set(),
-        new Set(),
-        new Set(),
-        new Set()
-      ];
+        const result = [];
 
-      divide(
-        Array.from({ length: 1000 }, (_, i) => i + 1),
-        100
-      ).forEach((g, i) => {
-        for (const el of g) {
-          people[i + 1].add(el);
-        }
+        for (let i = 0; i < arr.length; i++) {
+          const current = arr[i];
+          const remaining = arr.slice(0, i).concat(arr.slice(i + 1));
+          const perms = solve(remaining);
 
-        divide(g, 10).forEach((g, i) => {
-          for (const el of g) {
-            people[i + 1].add(el);
+          for (const perm of perms) {
+            result.push([current, ...perm]);
           }
+        }
 
-          divide(g, 1).forEach((e, i) => {
-            for (const el of g) {
-              people[i + 1].add(el);
-            }
-          });
-        });
-      });
+        return result;
+      }
+
+      const n = 5;
+      const arr = [];
+      for (let i = 0; i < n; ++i)
+        arr.push(i + 1);
+
+      const permutations = solve(arr);
+
+      const scores = {};
+
+      for (const p of permutations) {
+        let score = 0;
+        for (let i = 1; i <= n; ++i) {
+          score += Math.abs(i - p[i - 1]);
+        }
+        if (scores[score] === undefined)
+          scores[score] = 0;
+        ++scores[score];
+      }
+
+      console.log(scores);
     </script>
   </body>
 </html>

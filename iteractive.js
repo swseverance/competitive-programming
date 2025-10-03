@@ -39,7 +39,10 @@ const getStrs = async () => {
   return value.split(/\s+/);
 };
 
-const solve = async () => {};
+const solve = async () => {
+  await getStr();
+  console.log('NO');
+};
 
 (async () => {
   let numTests = await getNum();

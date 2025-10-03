@@ -1,4 +1,10 @@
-const input = require("fs").readFileSync(0, "utf8").trim().split("\n");
+const rl = require("readline").createInterface({
+  input: process.argv.includes("DEBUG")
+    ? require("fs").createReadStream("input.txt")
+    : process.stdin
+});
+
+const input = [];
 
 let i = 0;
 
@@ -35,10 +41,25 @@ const absBigInt = (a) => {
   return a > 0n ? a : -a;
 };
 
+const sumRangeNums = (from, to) =>
+  from > to ? sumRangeNums(to, from) : (to * (to + 1)) / 2 - (from * (from - 1)) / 2;
+
+const isPrime = (n) => {
+  if (n <= 1) return false;
+  if (n <= 3) return true;
+  if (n % 2 == 0 || n % 3 == 0) return false;
+  for (let i = 5; i * i <= n; i += 6) {
+    if (n % i == 0 || n % (i + 2) == 0) return false;
+  }
+  return true;
+};
+
 const solve = () => {};
 
-let numTests = getNum();
+rl.on("line", (line) => input.push(line));
 
-while (numTests--) {
-  solve();
-}
+rl.on("close", () => {
+  let numTests = getNum();
+
+  while (numTests--) solve();
+});

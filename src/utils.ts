@@ -3,10 +3,6 @@
 
 
 
-export const sumRangeNumbers = (from: number, to: number): number =>
-  from > to
-    ? sumRangeNumbers(to, from)
-    : (to * (to + 1)) / 2 - (from * (from - 1)) / 2;
 
 export const sumRangeBigInts = (from: bigint, to: bigint): bigint =>
   from > to
