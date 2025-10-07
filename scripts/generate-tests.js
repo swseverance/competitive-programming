@@ -4,7 +4,7 @@ let path = require("path");
 clearInput();
 clearOutput();
 
-let NUM_TESTS = 30;
+let NUM_TESTS = 50;
 
 writeToInput(NUM_TESTS);
 
@@ -13,35 +13,50 @@ for (let testCase = 0; testCase < NUM_TESTS; ++testCase) {
 }
 
 function createTest() {
-  let l = randomNumber(1, 100);
-  let r = l + randomNumber(0, 100);
-  writeToInput(l + ' ' + r);
-  writeToOutput(solve(l, r));
+  let n = randomNumber(1, 100);
+  let s = Array.from({ length: n }, () => ["a", "b"][randomNumber(0, 1)]).join("");
+
+  writeToInput(n);
+  writeToInput(s);
+  writeToOutput(solve(n, s));
 }
 
-function solve(l, r) {
-  for (let a = 1; a <= 2 * r; ++a) {
-    let every = true;
+function count(s) {
+  let a = 0;
+  let b = 0;
+  for (const ch of s) {
+    if (ch === "a") ++a;
+    else ++b;
+  }
+  return a === b;
+}
 
-    for (let x = l; x <= r; ++x) {
-      if (2 * (x % a) >= a) {
-        // noop
-      } else {
-        every = false;
-      }
+function solve(n, s) {
+  let arr = [];
+
+  for (let len = 1; len < n; ++len) {
+    for (let i = 0; i <= n - len; ++i) {
+      arr.push(s.slice(0, i) + s.slice(i + len));
     }
-
-    if (every)
-      return "YES";
   }
 
-  return "NO";
+  arr.push(s);
+
+  let ans = n;
+
+  for (const e of arr) {
+    if (count(e)) {
+      ans = Math.min(ans, n - e.length);
+    }
+  }
+
+  return ans === n ? -1 : ans;
 }
 
 function arrayOfRandomNumbers(length, min, max) {
   return Array.from(
     {
-      length,
+      length
     },
     () => randomNumber(min, max)
   );
@@ -60,15 +75,9 @@ function clearOutput() {
 }
 
 function writeToInput(data) {
-  fs.appendFileSync(
-    path.join(process.cwd(), "input.txt"),
-    data.toString() + "\n"
-  );
+  fs.appendFileSync(path.join(process.cwd(), "input.txt"), data.toString() + "\n");
 }
 
 function writeToOutput(data) {
-  fs.appendFileSync(
-    path.join(process.cwd(), "output.txt"),
-    data.toString() + "\n"
-  );
+  fs.appendFileSync(path.join(process.cwd(), "output.txt"), data.toString() + "\n");
 }

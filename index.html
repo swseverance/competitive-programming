@@ -7,44 +7,22 @@
   </head>
   <body>
     <script>
-      function solve(arr) {
-        if (arr.length === 0) return [[]]; // base case
+      function solve(n, s) {
+        let arr = [];
 
-        const result = [];
-
-        for (let i = 0; i < arr.length; i++) {
-          const current = arr[i];
-          const remaining = arr.slice(0, i).concat(arr.slice(i + 1));
-          const perms = solve(remaining);
-
-          for (const perm of perms) {
-            result.push([current, ...perm]);
+        for (let len = 1; len < n; ++len) {
+          for (let i = 0; i <= n - len; ++i) {
+            arr.push(s.slice(0, i) + s.slice(i + len));
           }
         }
 
-        return result;
+        arr.push(s);
+
+        return arr;
       }
 
-      const n = 5;
-      const arr = [];
-      for (let i = 0; i < n; ++i)
-        arr.push(i + 1);
 
-      const permutations = solve(arr);
-
-      const scores = {};
-
-      for (const p of permutations) {
-        let score = 0;
-        for (let i = 1; i <= n; ++i) {
-          score += Math.abs(i - p[i - 1]);
-        }
-        if (scores[score] === undefined)
-          scores[score] = 0;
-        ++scores[score];
-      }
-
-      console.log(scores);
+      console.log(solve(3, "abc"));
     </script>
   </body>
 </html>

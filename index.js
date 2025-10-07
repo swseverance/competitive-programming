@@ -54,7 +54,58 @@ const isPrime = (n) => {
   return true;
 };
 
-const solve = () => {};
+const solve = () => {
+  const n = getNum();
+  const s = getStr();
+
+  let a = 0;
+  let b = 0;
+  for (let i = 0; i < n; ++i) {
+    if (s[i] === "a") {
+      ++a;
+    } else {
+      ++b;
+    }
+  }
+
+  if (a === b) {
+    console.log(0);
+    return;
+  }
+
+  if (a === n || b === n) {
+    console.log(-1);
+    return;
+  }
+
+  const balances = Array(n + 1).fill(0);
+  for (let i = n - 1; i >= 0; --i) {
+    if (s[i] === "a") {
+      balances[i] = balances[i + 1] + 1;
+    } else {
+      balances[i] = balances[i + 1] - 1;
+    }
+  }
+  let balance = 0;
+  let ans = n;
+  for (let i = 0; i < n; ++i) {
+
+    if (s[i] === "a") {
+      --balance;
+    } else {
+      ++balance;
+    }
+    for (let j = i + 1; j < balances.length; ++j) {
+
+      if (balances[j] === -1 * balance) {
+        ans = Math.min(ans, j - i + 1);
+      }
+    }
+
+  }
+
+  console.log(ans === n ? -1 : ans);
+};
 
 rl.on("line", (line) => input.push(line));
 
