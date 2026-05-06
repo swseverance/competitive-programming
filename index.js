@@ -14,17 +14,22 @@ const getStrs = (n) => Array.from({ length: n }, getStr);
 
 const nonDecreasing = (a, b) => a - b;
 
-const solve = () => {
-  const [n, d] = getNums(2);
-  const a = getNums(n).sort(nonDecreasing);
-  let ans = 0;
-  for (let left = 0, right = 0; right < n; ++right) {
-    while (left < right && a[right] - a[left] > d) ++left;
-    if (left < right) ans += 2 * (right - left);
-  }
-  console.log(ans);
-};
-
 let numTests = getNum();
 
 while (numTests--) solve();
+
+function solve() {
+  const n = getNum();
+  const k = Math.abs(getNum());
+  const p = getNum();
+
+  if (k === 0) {
+    console.log(0);
+  } else if (n * p < k) {
+    console.log(-1);
+  } else if (k <= p) {
+    console.log(1);
+  } else {
+    console.log(Math.ceil(k / p));
+  }
+}

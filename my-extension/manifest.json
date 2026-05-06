@@ -9,6 +9,9 @@
       "js": ["content.js"]
     }
   ],
-  "permissions": [],
-  "host_permissions": ["http://localhost:27121/*"]
+  "permissions": ["scripting"],
+  "host_permissions": ["http://localhost:27121/*", "https://codeforces.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
 }

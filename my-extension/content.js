@@ -1,4 +1,4 @@
-const SERVER = "http://localhost:27121/write";
+const SERVER = "http://localhost:27121";
 
 const style = document.createElement("style");
 style.textContent = `
@@ -23,7 +23,7 @@ style.textContent = `
     pointer-events: none;
     animation: __popup-in 0.15s ease;
   }
-  #__popup.success { background: #22c55e; }
+  #__popup.success { background: #00aa00; }
   #__popup.error   { background: #ef4444; }
 `;
 document.head.append(style);
@@ -41,74 +41,130 @@ function showPopup(message, isError = false) {
   }, 2000);
 }
 
-const div = document.querySelector(".sample-tests .section-title");
+function getProblemInfo() {
+  const p = window.location.pathname;
+  let m = p.match(/\/problemset\/problem\/(\d+)\/(\w+)/i);
+  if (m) return { contestId: m[1], index: m[2].toUpperCase() };
+  m = p.match(/\/contest\/(\d+)\/problem\/(\w+)/i);
+  if (m) return { contestId: m[1], index: m[2].toUpperCase() };
+  return null;
+}
 
-if (div) {
-  div.style.display = "flex";
-  div.style.padding = "0 0 8px 0";
-
-  const btnContainer = document.createElement("div");
-  btnContainer.style.marginLeft = "auto";
-  btnContainer.style.display = 'flex';
-  btnContainer.style.gap = '8px';
-
-  const inputs = Array.from(document.querySelectorAll(".sample-tests .input pre"));
-  const input = inputs.shift();
-
-  if (inputs.length) {
-    const parse = (el) => el.innerHTML.replace(/<br\s*\/?>$/i, "").trim();
-
-    const consolidateBtn = document.createElement("button");
-    consolidateBtn.textContent = "Consolidate Tests";
-
-    consolidateBtn.addEventListener("click", function () {
-      const inputs = Array.from(document.querySelectorAll(".sample-tests .input pre"));
-      const input = inputs.shift();
-      const inputContent = [inputs.length + 1, parse(input)];
-      while (inputs.length) {
-        inputContent.push(parse(inputs[0]));
-        inputs[0].parentElement.remove();
-        inputs.shift();
+if (window.location.pathname === "/problemset/submit") {
+  const raw = localStorage.getItem("__ext_submit");
+  if (raw) {
+    localStorage.removeItem("__ext_submit");
+    const { contestId, index, singleTest } = JSON.parse(raw);
+    (async () => {
+      let code;
+      try {
+        const url = `${SERVER}/code${singleTest ? "?singleTest=1" : ""}`;
+        code = await fetch(url).then((r) => r.text());
+      } catch {
+        showPopup("Server not running", true);
+        return;
       }
-      input.innerHTML = inputContent.join("<br>");
-
-      const outputs = Array.from(document.querySelectorAll(".sample-tests .output pre"));
-      const output = outputs.shift();
-      const outputContent = [parse(output)];
-      while (outputs.length) {
-        outputContent.push(parse(outputs[0]));
-        outputs[0].parentElement.remove();
-        outputs.shift();
+      const problemInput = document.querySelector('[name="submittedProblemCode"]');
+      if (problemInput) {
+        problemInput.value = contestId + index;
+        problemInput.dispatchEvent(new Event("input", { bubbles: true }));
+        problemInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      output.innerHTML = outputContent.join("<br>");
+      if (document.querySelector(".ace_editor")) {
+        chrome.runtime.sendMessage({ type: "setAceCode", code });
+        showPopup("Ready to submit");
+      } else {
+        showPopup("Editor not found", true);
+      }
+    })();
+  }
+} else {
+  const div = document.querySelector(".sample-tests .section-title");
 
-      this.disabled = true;
+  if (div) {
+    div.style.display = "flex";
+    div.style.padding = "0 0 8px 0";
+
+    const btnContainer = document.createElement("div");
+    btnContainer.style.marginLeft = "auto";
+    btnContainer.style.display = "flex";
+    btnContainer.style.gap = "8px";
+
+    const inputs = Array.from(document.querySelectorAll(".sample-tests .input pre"));
+    const input = inputs.shift();
+
+    let singleTest = false;
+
+    if (inputs.length) {
+      const parse = (el) => el.innerHTML.replace(/<br\s*\/?>$/i, "").trim();
+
+      const consolidateBtn = document.createElement("button");
+      consolidateBtn.textContent = "Consolidate Tests";
+
+      consolidateBtn.addEventListener("click", function () {
+        singleTest = true;
+
+        const inputs = Array.from(document.querySelectorAll(".sample-tests .input pre"));
+        const input = inputs.shift();
+        const inputContent = [inputs.length + 1, parse(input)];
+        while (inputs.length) {
+          inputContent.push(parse(inputs[0]));
+          inputs[0].parentElement.remove();
+          inputs.shift();
+        }
+        input.innerHTML = inputContent.join("<br>");
+
+        const outputs = Array.from(document.querySelectorAll(".sample-tests .output pre"));
+        const output = outputs.shift();
+        const outputContent = [parse(output)];
+        while (outputs.length) {
+          outputContent.push(parse(outputs[0]));
+          outputs[0].parentElement.remove();
+          outputs.shift();
+        }
+        output.innerHTML = outputContent.join("<br>");
+
+        this.disabled = true;
+      });
+
+      btnContainer.append(consolidateBtn);
+    }
+
+    const localBtn = document.createElement("button");
+    localBtn.textContent = "→ local";
+
+    localBtn.addEventListener("click", async () => {
+      const inputPre = document.querySelector(".sample-tests .input pre");
+      const outputPre = document.querySelector(".sample-tests .output pre");
+      try {
+        await fetch(`${SERVER}/write`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            input: inputPre.innerText.trim(),
+            output: outputPre.innerText.trim(),
+          }),
+        });
+        showPopup("Loaded test case");
+      } catch {
+        showPopup("Server not running", true);
+      }
     });
 
-    btnContainer.append(consolidateBtn);
+    const submitBtn = document.createElement("button");
+    submitBtn.textContent = "Submit";
+
+    submitBtn.addEventListener("click", () => {
+      const info = getProblemInfo();
+      if (!info) {
+        showPopup("Could not parse problem URL", true);
+        return;
+      }
+      localStorage.setItem("__ext_submit", JSON.stringify({ ...info, singleTest }));
+      window.location.href = "/problemset/submit";
+    });
+
+    btnContainer.append(localBtn, submitBtn);
+    div.append(btnContainer);
   }
-
-  const localBtn = document.createElement("button");
-  localBtn.textContent = "→ local";
-
-  localBtn.addEventListener("click", async () => {
-    const inputPre = document.querySelector(".sample-tests .input pre");
-    const outputPre = document.querySelector(".sample-tests .output pre");
-    try {
-      await fetch(SERVER, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          input: inputPre.innerText.trim(),
-          output: outputPre.innerText.trim(),
-        }),
-      });
-      showPopup("Loaded test case");
-    } catch {
-      showPopup("Server not running", true);
-    }
-  });
-
-  btnContainer.append(localBtn);
-  div.append(btnContainer);
 }
