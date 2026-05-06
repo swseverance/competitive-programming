@@ -1,10 +1,6 @@
 "use strict";
 
-const rl = require("readline").createInterface({
-  input: process.stdin
-});
-
-const input = [];
+const input = require("fs").readFileSync(0, "utf-8").trim().split(/\s+/);
 
 let i = 0;
 
@@ -16,22 +12,19 @@ const getStr = () => input[i++];
 
 const getStrs = (n) => Array.from({ length: n }, getStr);
 
+const nonDecreasing = (a, b) => a - b;
+
 const solve = () => {
-  const n = getNum();
-  const nums = getNums(n);
-  let sum = 0;
-  for (const num of nums) sum += num;
-  console.log(sum);
+  const [n, d] = getNums(2);
+  const a = getNums(n).sort(nonDecreasing);
+  let ans = 0;
+  for (let left = 0, right = 0; right < n; ++right) {
+    while (left < right && a[right] - a[left] > d) ++left;
+    if (left < right) ans += 2 * (right - left);
+  }
+  console.log(ans);
 };
 
-rl.on("line", (line) => {
-  for (const token of line.trim().split(/\s+/)) {
-    input.push(token);
-  }
-});
+let numTests = getNum();
 
-rl.on("close", () => {
-  let numTests = getNum();
-
-  while (numTests--) solve();
-});
+while (numTests--) solve();

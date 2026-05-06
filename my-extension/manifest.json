@@ -9,5 +9,6 @@
       "js": ["content.js"]
     }
   ],
-  "permissions": []
+  "permissions": [],
+  "host_permissions": ["http://localhost:27121/*"]
 }

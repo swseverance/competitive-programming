@@ -1,7 +1,8 @@
 {
   "scripts": {
     "debug": "node index.js < input.txt",
-    "test": "node index.js < input.txt > actual.txt && node test.js"
+    "test": "node index.js < input.txt > actual.txt && node test.js",
+    "start": "node server.js"
   },
   "dependencies": {
     "@datastructures-js/priority-queue": "^6.3.1",
