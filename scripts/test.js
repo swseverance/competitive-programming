@@ -1,4 +1,5 @@
 const fs = require("fs");
+const path = require('path');
 const { Table } = require("console-table-printer");
 
 const readFile = (filename) =>
@@ -8,8 +9,8 @@ const readFile = (filename) =>
     .split("\n")
     .map((line) => line.trim());
 
-const actual = readFile("./actual.txt");
-const expected = readFile("./output.txt");
+const actual = readFile(path.join(__dirname, "../data/actual.txt"));
+const expected = readFile(path.join(__dirname, "../data/output.txt"));
 
 const p = new Table();
 

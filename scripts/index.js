@@ -19,17 +19,6 @@ let numTests = getNum();
 while (numTests--) solve();
 
 function solve() {
-  const n = getNum();
-  const k = Math.abs(getNum());
-  const p = getNum();
-
-  if (k === 0) {
-    console.log(0);
-  } else if (n * p < k) {
-    console.log(-1);
-  } else if (k <= p) {
-    console.log(1);
-  } else {
-    console.log(Math.ceil(k / p));
-  }
+  const [n, m, a] = getNums(3);
+  console.log(Math.ceil(n / a) * Math.ceil(m / a));
 }

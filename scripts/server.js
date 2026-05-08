@@ -36,8 +36,8 @@ http.createServer((req, res) => {
     req.on("end", () => {
       try {
         const { input, output } = JSON.parse(body);
-        fs.writeFileSync(path.join(__dirname, "input.txt"), input + "\n");
-        fs.writeFileSync(path.join(__dirname, "output.txt"), output + "\n");
+        fs.writeFileSync(path.join(__dirname, "../data/input.txt"), input + "\n");
+        fs.writeFileSync(path.join(__dirname, "../data/output.txt"), output + "\n");
         res.writeHead(200);
         res.end("OK");
       } catch (e) {
