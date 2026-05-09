@@ -19,6 +19,5 @@ let numTests = getNum();
 while (numTests--) solve();
 
 function solve() {
-  const [n, m, a] = getNums(3);
-  console.log(Math.ceil(n / a) * Math.ceil(m / a));
+  
 }
