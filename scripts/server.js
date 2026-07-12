@@ -19,7 +19,7 @@ http.createServer((req, res) => {
     try {
       let code = fs.readFileSync(path.join(__dirname, "index.js"), "utf-8");
       if (req.url.includes("singleTest=1")) {
-        code = code.replace("let numTests = getNum();", "let numTests = 1;");
+        code = code.replace("const numTests = await getNum();", "const numTests = 1;");
       }
       res.writeHead(200, { "Content-Type": "text/plain" });
       res.end(code);
