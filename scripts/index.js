@@ -1,51 +1,75 @@
 "use strict";
 
-let buffer = "";
-let pos = 0;
-let ended = false;
-let pendingResolve = null;
+class Queue {
+  #head = null;
+  #tail = null;
+  #length = 0;
 
-process.stdin.setEncoding("utf8");
-
-const wake = () => {
-  if (pendingResolve) {
-    const resolve = pendingResolve;
-    pendingResolve = null;
-    resolve();
+  push(value) {
+    const node = { value, next: null };
+    if (this.#tail) this.#tail.next = node;
+    else this.#head = node;
+    this.#tail = node;
+    ++this.#length;
   }
+
+  pop() {
+    const node = this.#head;
+    this.#head = node.next;
+    if (!this.#head) this.#tail = null;
+    --this.#length;
+    return node.value;
+  }
+
+  peek() {
+    return this.#head ? this.#head.value : undefined;
+  }
+
+  get length() {
+    return this.#length;
+  }
+}
+
+const rl = require("readline").createInterface({
+  input: process.stdin,
+  terminal: false
+});
+
+const lineWaiters = [];
+const lineQueue = new Queue();
+let ended = false;
+
+const finish = () => {
+  ended = true;
+  while (lineWaiters.length) lineWaiters.shift()(null);
 };
 
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  wake();
+rl.on("line", (line) => {
+  if (lineWaiters.length) lineWaiters.shift()(line);
+  else lineQueue.push(line);
 });
 
-process.stdin.on("end", () => {
-  ended = true;
-  wake();
-});
+rl.on("close", finish);
+rl.on("error", finish);
 
-process.stdin.on("error", () => {
-  ended = true;
-  wake();
-});
+const nextLine = () =>
+  new Promise((resolve) => {
+    if (lineQueue.length) resolve(lineQueue.pop());
+    else if (ended) resolve(null);
+    else lineWaiters.push(resolve);
+  });
 
-const waitForData = () => new Promise((resolve) => (pendingResolve = resolve));
+let tokens = [];
+let tokenPos = 0;
 
 const nextToken = async () => {
-  for (;;) {
-    while (pos < buffer.length && buffer.charCodeAt(pos) <= 32) ++pos;
-    if (pos < buffer.length) break;
-    if (ended) return null;
-    await waitForData();
+  while (tokenPos >= tokens.length) {
+    const line = await nextLine();
+    if (line === null) return null;
+    tokens = line.split(/\s+/).filter((tok) => tok.length > 0);
+    tokenPos = 0;
   }
-  const start = pos;
-  for (;;) {
-    while (pos < buffer.length && buffer.charCodeAt(pos) > 32) ++pos;
-    if (pos < buffer.length || ended) break;
-    await waitForData();
-  }
-  return buffer.slice(start, pos);
+  return tokens[tokenPos++];
 };
 
 const getNum = async () => Number(await nextToken());
@@ -58,66 +82,43 @@ const getNums = async (k) => {
   return arr;
 };
 
-const write = (s) => process.stdout.write(s);
-
-const solve = async () => {
-  const [n, q] = await getNums(2);
-  const s = await getStr();
-  const t = await getStr();
-  const counts = [
-    new Array(n + 1).fill(0),
-    new Array(n + 1).fill(0),
-    new Array(n + 1).fill(0),
-    new Array(n + 1).fill(0)
-  ];
-  for (let i = 1; i < counts[0].length; ++i) {
-    if (s[i - 1] + t[i - 1] === "00") ++counts[0][i];
-    if (s[i - 1] + t[i - 1] === "01") ++counts[1][i];
-    if (s[i - 1] + t[i - 1] === "10") ++counts[2][i];
-    if (s[i - 1] + t[i - 1] === "11") ++counts[3][i];
-  }
-  for (let i = 1; i < counts[0].length; ++i) {
-    for (let j = 0; j < 4; ++j) {
-      counts[j][i] += counts[j][i - 1];
-    }
-  }
-  for (let i = 0; i < q; ++i) {
-    const [lOrig, rOrig] = await getNums(2);
-    const l = lOrig - 1;
-    const r = rOrig - 1;
-    let zeroZero = counts[0][r + 1] - counts[0][l];
-    let zeroOne = counts[1][r + 1] - counts[1][l];
-    let oneZero = counts[2][r + 1] - counts[2][l];
-    let oneOne = counts[3][r + 1] - counts[3][l];
-    const min = Math.min(zeroOne, oneZero);
-    zeroOne -= min;
-    oneZero -= min;
-    if (zeroOne && zeroZero) {
-      const min = Math.min(zeroOne, zeroZero);
-      zeroOne -= min;
-      zeroZero -= min;
-    }
-    if (zeroOne && oneOne) {
-      const min = Math.min(zeroOne, oneOne);
-      zeroOne -= min;
-      oneOne -= min;
-    }
-    if (oneZero && zeroZero) {
-      const min = Math.min(oneZero, zeroZero);
-      oneZero -= min;
-      zeroZero -= min;
-    }
-    if (oneZero && oneOne) {
-      const min = Math.min(oneZero, oneOne);
-      oneZero -= min;
-      oneOne -= min;
-    }
-    write(zeroOne === 0 && oneZero === 0 ? "YES\n" : "NO\n");
-  }
-};
-
 (async () => {
   const numTests = await getNum();
 
   for (let i = 0; i < numTests; ++i) await solve();
 })();
+
+async function solve() {
+  const n = await getNum();
+ 
+  let index = -1;
+ 
+  for (let left = 1, right = n; left <= right; ) {
+    let mid = Math.floor((left + right) / 2);
+ 
+    process.stdout.write(`1 1 ${mid}\n`);
+ 
+    const pVal = await getNum();
+ 
+    process.stdout.write(`2 1 ${mid}\n`);
+ 
+    const aVal = await getNum();
+ 
+    if (aVal != pVal) {
+      index = mid;
+      right = mid - 1;
+    } else {
+      left = mid + 1;
+    }
+  }
+ 
+  process.stdout.write(`1 ${index} ${n} \n`);
+ 
+  const pSum = await getNum();
+ 
+  process.stdout.write(`2 ${index} ${n}\n`);
+ 
+  const aSum = await getNum();
+ 
+  process.stdout.write(`! ${index} ${index + aSum - pSum - 1}\n`);
+}
