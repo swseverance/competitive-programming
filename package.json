@@ -1,6 +1,7 @@
 {
   "scripts": {
     "test": "node scripts/index.js < data/input.txt > data/actual.txt && node scripts/test.js",
+    "debug": "node scripts/index.js < data/input.txt",
     "start": "node scripts/server.js"
   },
   "dependencies": {
