@@ -1,11 +1,6 @@
-YES
-NO
-YES
-NO
-NO
-YES
-YES
-NO
-YES
-YES
-YES
+3
+2
+7
+6
+19
+17
