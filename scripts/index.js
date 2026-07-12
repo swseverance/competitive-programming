@@ -35,18 +35,18 @@ const rl = require("readline").createInterface({
   terminal: false
 });
 
-const lineWaiters = [];
-const lineQueue = new Queue();
+const callbacks = new Queue();
+const lines = new Queue();
 let ended = false;
 
 const finish = () => {
   ended = true;
-  while (lineWaiters.length) lineWaiters.shift()(null);
+  while (callbacks.length) callbacks.pop()(null);
 };
 
 rl.on("line", (line) => {
-  if (lineWaiters.length) lineWaiters.shift()(line);
-  else lineQueue.push(line);
+  if (callbacks.length) callbacks.pop()(line);
+  else lines.push(line);
 });
 
 rl.on("close", finish);
@@ -54,9 +54,9 @@ rl.on("error", finish);
 
 const nextLine = () =>
   new Promise((resolve) => {
-    if (lineQueue.length) resolve(lineQueue.pop());
+    if (lines.length) resolve(lines.pop());
     else if (ended) resolve(null);
-    else lineWaiters.push(resolve);
+    else callbacks.push(resolve);
   });
 
 let tokens = [];
@@ -86,6 +86,8 @@ const getNums = async (k) => {
   const numTests = await getNum();
 
   for (let i = 0; i < numTests; ++i) await solve();
+
+  rl.close();
 })();
 
 async function solve() {
