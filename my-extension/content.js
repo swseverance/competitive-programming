@@ -50,16 +50,39 @@ function getProblemInfo() {
   return null;
 }
 
+const LANG_OPTION_PATTERN = {
+  js: /Node\.js/i,
+  cpp: /G\+\+17/i,
+};
+
+function selectLanguage(lang) {
+  const pattern = LANG_OPTION_PATTERN[lang];
+  const selects = document.querySelectorAll('select[name="programTypeId"]');
+  const candidates = selects.length ? selects : document.querySelectorAll("select");
+
+  for (const select of candidates) {
+    const option = Array.from(select.options).find((o) => pattern.test(o.textContent));
+    if (option) {
+      select.value = option.value;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }
+  }
+  return false;
+}
+
 if (window.location.pathname === "/problemset/submit") {
   const raw = localStorage.getItem("__ext_submit");
   if (raw) {
     localStorage.removeItem("__ext_submit");
-    const { contestId, index, singleTest } = JSON.parse(raw);
+    const { contestId, index, singleTest, lang } = JSON.parse(raw);
     (async () => {
       let code;
       try {
-        const url = `${SERVER}/code${singleTest ? "?singleTest=1" : ""}`;
-        code = await fetch(url).then((r) => r.text());
+        const params = new URLSearchParams({ lang });
+        if (singleTest) params.set("singleTest", "1");
+        code = await fetch(`${SERVER}/code?${params}`).then((r) => r.text());
       } catch {
         showPopup("Server not running", true);
         return;
@@ -70,6 +93,7 @@ if (window.location.pathname === "/problemset/submit") {
         problemInput.dispatchEvent(new Event("input", { bubbles: true }));
         problemInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
+      selectLanguage(lang);
       if (document.querySelector(".ace_editor")) {
         chrome.runtime.sendMessage({ type: "setAceCode", code });
         showPopup("Ready to submit");
@@ -151,20 +175,25 @@ if (window.location.pathname === "/problemset/submit") {
       }
     });
 
-    const submitBtn = document.createElement("button");
-    submitBtn.textContent = "Submit";
+    const makeSubmitBtn = (label, lang) => {
+      const btn = document.createElement("button");
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        const info = getProblemInfo();
+        if (!info) {
+          showPopup("Could not parse problem URL", true);
+          return;
+        }
+        localStorage.setItem("__ext_submit", JSON.stringify({ ...info, singleTest, lang }));
+        window.location.href = "/problemset/submit";
+      });
+      return btn;
+    };
 
-    submitBtn.addEventListener("click", () => {
-      const info = getProblemInfo();
-      if (!info) {
-        showPopup("Could not parse problem URL", true);
-        return;
-      }
-      localStorage.setItem("__ext_submit", JSON.stringify({ ...info, singleTest }));
-      window.location.href = "/problemset/submit";
-    });
+    const jsBtn = makeSubmitBtn("JavaScript", "js");
+    const cppBtn = makeSubmitBtn("C++", "cpp");
 
-    btnContainer.append(localBtn, submitBtn);
+    btnContainer.append(localBtn, jsBtn, cppBtn);
     div.append(btnContainer);
   }
 }

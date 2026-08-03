@@ -1,55 +1,54 @@
-const http = require("http");
+const express = require("express");
 const fs = require("fs");
 const path = require("path");
 
 const PORT = 27121;
 
-http.createServer((req, res) => {
+const app = express();
+
+app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  next();
+});
 
-  if (req.method === "OPTIONS") {
-    res.writeHead(204);
-    res.end();
-    return;
-  }
+app.use(express.json());
 
-  if (req.method === "GET" && req.url.startsWith("/code")) {
-    try {
+app.get("/code", (req, res) => {
+  try {
+    const lang = req.query.lang === "cpp" ? "cpp" : "js";
+    const singleTest = req.query.singleTest === "1";
+
+    if (lang === "cpp") {
+      let code = fs.readFileSync(path.join(__dirname, "main.cpp"), "utf-8");
+      if (singleTest) {
+        code = code.replace("  int numTests;\n  cin >> numTests;", "  int numTests = 1;");
+      }
+      res.type("text/plain").send(code);
+    } else {
       let code = fs.readFileSync(path.join(__dirname, "index.js"), "utf-8");
-      if (req.url.includes("singleTest=1")) {
+      if (singleTest) {
         code = code.replace("const numTests = await getNum();", "const numTests = 1;");
       }
-      res.writeHead(200, { "Content-Type": "text/plain" });
-      res.end(code);
-    } catch (e) {
-      res.writeHead(500);
-      res.end(e.message);
+      res.type("text/plain").send(code);
     }
-    return;
+  } catch (e) {
+    res.status(500).send(e.message);
   }
+});
 
-  if (req.method === "POST" && req.url === "/write") {
-    let body = "";
-    req.on("data", (chunk) => (body += chunk));
-    req.on("end", () => {
-      try {
-        const { input, output } = JSON.parse(body);
-        fs.writeFileSync(path.join(__dirname, "../data/input.txt"), input + "\n");
-        fs.writeFileSync(path.join(__dirname, "../data/output.txt"), output + "\n");
-        res.writeHead(200);
-        res.end("OK");
-      } catch (e) {
-        res.writeHead(400);
-        res.end(e.message);
-      }
-    });
-    return;
+app.post("/write", (req, res) => {
+  try {
+    const { input, output } = req.body;
+    fs.writeFileSync(path.join(__dirname, "../data/input.txt"), input + "\n");
+    fs.writeFileSync(path.join(__dirname, "../data/output.txt"), output + "\n");
+    res.send("OK");
+  } catch (e) {
+    res.status(400).send(e.message);
   }
+});
 
-  res.writeHead(404);
-  res.end();
-}).listen(PORT, "127.0.0.1", () => {
+app.listen(PORT, "127.0.0.1", () => {
   console.log(`Listening on http://127.0.0.1:${PORT}`);
 });
