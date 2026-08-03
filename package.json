@@ -3,9 +3,9 @@
     "test": "node scripts/index.js < data/input.txt > data/actual.txt && node scripts/test.js",
     "debug": "node scripts/index.js < data/input.txt",
     "start": "node scripts/server.js",
-    "cpp:build": "g++ -O2 -std=c++17 -Wall -Wshadow -o scripts/main.out scripts/main.cpp",
-    "cpp:test": "npm run cpp:build && ./scripts/main.out < data/input.txt > data/actual.txt && node scripts/test.js",
-    "cpp:debug": "npm run cpp:build && ./scripts/main.out < data/input.txt"
+    "build:cpp": "g++ -O2 -std=c++17 -Wall -Wshadow -o scripts/main.out scripts/main.cpp",
+    "test:cpp": "npm run build:cpp && ./scripts/main.out < data/input.txt > data/actual.txt && node scripts/test.js",
+    "debug:cpp": "npm run build:cpp && ./scripts/main.out < data/input.txt"
   },
   "dependencies": {
     "@datastructures-js/priority-queue": "^6.3.1",

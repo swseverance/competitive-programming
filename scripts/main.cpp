@@ -5,40 +5,35 @@ using namespace std;
 #define int long long
 
 void solve() {
-  int n, h, k;
-  cin >> n >> h >> k;
+  int n, h, l;
+  cin >> n >> h >> l;
+
+  int maximum = max(h, l);
+  int minimum = min(h, l);
 
   vector<int> a(n);
-  for (int i = 0; i < n; ++i) cin >> a[i];
+  for (int i = 0; i < n; ++i)
+    cin >> a[i];
 
-  vector<int> pre(n + 1, 0);
-  for (int i = 0; i < n; ++i) pre[i + 1] = pre[i] + a[i];
+  sort(a.begin(), a.end());
 
-  if (h % pre[n] == 0) {
-    int times = h / pre[n];
-    cout << times * n + (times - 1) * k << "\n";
-    return;
-  }
-
-  vector<int> maximums(n, LLONG_MIN);
-  for (int i = n - 2; i >= 0; --i) maximums[i] = max(maximums[i + 1], a[i + 1]);
-
-  int times = h / pre[n];
-  int time = times * (n + k);
-  h -= times * pre[n];
-
-  int minimum = a[0];
-  for (int i = 0; i < n - 1; ++i) {
-    minimum = min(minimum, a[i]);
-    int sum = pre[i + 1];
-    if (maximums[i] >= minimum) sum += maximums[i] - minimum;
-    if (sum >= h) {
-      cout << time + i + 1 << "\n";
-      return;
+  int ans = 0;
+  int i = 0;
+  int j = n - 1;
+  while (i < j) {
+    if (a[j] > maximum) {
+      --j;
+      continue;
     }
+    if (a[i] > minimum) {
+      break;
+    }
+    ++ans;
+    ++i;
+    --j;
   }
 
-  cout << time + n << "\n";
+  cout << ans << endl;
 }
 
 signed main() {
