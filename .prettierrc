@@ -1,5 +1,4 @@
 {
-  "plugins": ["prettier-plugin-organize-imports"],
   "trailingComma": "none",
   "printWidth": 100
 }

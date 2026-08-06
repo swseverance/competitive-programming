@@ -1,0 +1,557 @@
+<p>Thank you all for participation! We hope, you enjoyed the problems.</p><h3><a>2176A - Operations with Inversions</a></h3> <div><b>Hints</b><div><div><b>Hint 1</b><div><p>Which element of the array cannot be removed using the described operations?</p></div></div> <div><b>Hint 2</b><div><p>Under what condition the element $a_j$ <strong>cannot</strong> be removed?</p></div></div></div></div> <div><b>Solution</b><div><p>Note that the element $a_1$ cannot be removed using the described operations.</p><p>In general, the $j$-th element <strong>cannot</strong> be removed if $a_j$ is not less than all elements $a_1 \ldots a_{j - 1}$.</p><p>Otherwise, among the elements $a_1 \ldots a_{j - 1}$, there will always be an element $a_i \gt a_j$, which means that $a_j$ can be removed.</p><p>The constraints are small enough, so for each element, this statement can be checked in $O(n)$ for one check — resulting in a total of $O(n^2)$ for the test.</p><p>The idea for solving it in $O(n)$ is as follows:</p> <ul>   <li>We will process the elements starting from $a_2$ to $a_n$.</li>   <li>Let $M$ denote the largest among the already processed elements, initially $M = a_1$.</li>   <li>If $M \gt a_j$, then $a_j$ is removed; otherwise, we set $M$ equal to $a_j$.</li> </ul></div></div> <div><b>Implementation</b><div><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;ctime&gt;
+#include &lt;queue&gt;
+#include &lt;iomanip&gt;
+#include "assert.h"
+#include &lt;math.h&gt;
+#include &lt;set&gt;
+#include &lt;deque&gt;
+ 
+using namespace std;
+ 
+ 
+#define vi vector&lt;int&gt;
+#define vii vector&lt;pair&lt;int, int&gt;&gt;
+#define pii pair&lt;int, int&gt;
+#define ll long long
+#define pll pair&lt;ll, ll&gt;
+ 
+const ll INF = 2e18;
+ 
+void solve() {
+    int n;
+    cin &gt;&gt; n;
+    vi a(n);
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+ 
+    int cmx = 0;
+ 
+    int mx = 0;
+ 
+    for (int i = 0; i &lt; n; i++) {
+        mx = max(mx, a[i]);
+        if (a[i] == mx) cmx++;
+    }
+ 
+    int res = n - cmx;
+    cout &lt;&lt; res &lt;&lt; "\n";
+}
+ 
+ 
+int main() {
+    srand(time(0));
+    ios::sync_with_stdio(0);
+    cout.tie(0), cin.tie(0);
+    int T = 1;
+    cin &gt;&gt; T;
+    while (T--) {
+        solve();
+    }
+}
+</code></pre></div></div><h3><a>2176B - Optimal Shifts</a></h3> <div><b>Hints</b><div><div><b>Hint 1</b><div><p>What is the answer for the strings "101", "1010", "10101", "101010", and so on?</p></div></div> <div><b>Hint 2</b><div><p>Is the optimal set of operations different for the strings "100", "010", and "001"?</p></div></div> <div><b>Hint 3</b><div><p>What is the answer for the strings "100", "0100", "00100", "001000", and so on?</p></div></div> <div><b>Hint 4</b><div><p>Is the answer different for the strings "0100100", "100011", "001110110"?</p></div></div></div></div> <div><b>Solution</b><div><p>Consider all groups of consecutive zeros in the cyclic string $S$.</p><p>Let the number of zeros in these groups be $z_1, z_2, \ldots, z_k$, where $k$ is the number of groups.</p><p>In this case, the answer is $MZ = \max(z_j)$.</p><p>We will show that the answer $MZ$ is always achievable as a result:</p> <ul>   <li>We can perform the operation with $d = 1$ exactly $MZ$ times.</li>   <li>After each operation, all $z_j \gt 0$ will decrease by $1$, as the leftmost zero <strong>in each block</strong> will turn into a one.</li>   <li>Since $MZ = \max(z_j)$, after <strong>exactly</strong> $MZ$ operations, all $z_j$ will be equal to zero.</li> </ul><p>We will show that it is impossible to obtain an answer better than $MZ$:</p> <ul>   <li>Suppose there exists an answer with the sum of cyclic shifts $S = d_1 + d_2 + \dots + d_m$, where $S \lt MZ$.</li>   <li>Consider the largest block of zeros (its size is $MZ$) and the one to the left of this block.</li>   <li>When applying the first operation with shift $d_1$, we could not have created ones in positions to the right of $d_1$ in this block.</li>   <li>When applying the subsequent cyclic shifts, this one can also only move to the right by the value of the shifts.</li>   <li>In total, this one can only move $S$ positions to the right from its original position, which is strictly less than $MZ$ — thus the last zero of the block will remain a zero, contradicting the initial assumption.</li> </ul></div></div> <div><b>Implementation</b><div><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+ 
+using namespace std;
+ 
+#define vi vector&lt;int&gt;
+#define ll long long
+ 
+void solve() {
+	int n;
+	cin &gt;&gt; n;
+	string s;
+	cin &gt;&gt; s;
+	s += s;
+	n *= 2;
+	int cur = 0;
+ 
+	int res = 0;
+ 
+	for (int i = 0; i &lt; n; i++) {
+		if (s[i] == '1') cur = 0;
+		else cur++;
+		res = max(res, cur);
+	}
+	cout &lt;&lt; res &lt;&lt; "\n";
+}
+ 
+int main() {
+	int T;
+	cin &gt;&gt; T;
+	while (T--) {
+		solve();
+	}
+ 
+}
+</code></pre></div></div><h3><a>2176C - Odd Process</a></h3> <div><b>Hints</b><div><div><b>Hint 1</b><div><p>You have $n$ coins, and all of them are even. What will the answers be for all $k$?</p></div></div> <div><b>Hint 2</b><div><p>You have two coins: one even and one odd. What will the answers be for $k = 1$ and $k = 2$?</p></div></div> <div><b>Hint 3</b><div><p>You have $n$ coins, and exactly one of them is odd. What will the answers be for all $k$?</p></div></div> <div><b>Hint 4</b><div><p>You have $n$ coins, and all of them are odd. What will the answers be for all $k$?</p></div></div> <div><b>Hint 5</b><div><p>You have $n$ coins, and exactly three of them are odd. What will the answers be for $k = (n - 2)$, $(n - 1)$, and $n$, respectively?</p></div></div> <div><b>Hint 6</b><div><p>You have $n$ coins, and exactly four of them are odd. What will the answers be for $k$ from $(n - 3)$ to $n$?</p></div></div></div></div> <div><b>Solution</b><div><p>If all the coins you have are even, then regardless of your actions, the bag will be empty every time.</p><p>Let's say we have one odd coin $oc$ and several even coins $ec_1, ec_2, \dots, ec_m$. </p><p>We will sort the even coins in descending order: $ec_1 \ge ec_2 \ge \dots ec_m$.</p><p>In this case, for $k = 1 \dots (m + 1)$, we can construct the following answers:</p> <ul>   <li>$oc$</li>   <li>$oc + ec_1$</li>   <li>$oc + ec_1 + ec_2$</li>   <li>$\dots$</li>   <li>$oc + ec_1 + ec_2 + \dots + ec_m$.</li> </ul><p>But what to do if there are several odd coins?</p><p>Let $oc$ be the largest of the odd coins.</p><p>We will perform the above actions for all $k$ from $1$ to $(m + 1)$.</p><p>For $k = (m + 2)$, we will use the following construction:</p> <ul>   <li>First, we will put any two odd coins that are not the coin $oc$ into the bag.</li>   <li>Next, we will put the coin $oc$ and all even coins except the smallest one $ec_m$.</li> </ul><p>For $k = (m + 3)$, we will add the smallest even coin $ec_m$ to the already constructed answer.</p><p>For $k = (m + 4)$, we will add two more "unnecessary" odd coins at the beginning and again remove $ec_m$.</p><p>For $k = (m + 5)$, we will add $ec_m$ again, and so on.</p><p>Note for $k = n$: if you have an even number of odd coins in total, then regardless of the order of addition, the bag will be emptied in the end.</p></div></div> <div><b>Implementation</b><div><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;ctime&gt;
+#include &lt;queue&gt;
+#include &lt;iomanip&gt;
+#include "assert.h"
+#include &lt;math.h&gt;
+#include &lt;set&gt;
+#include &lt;deque&gt;
+ 
+using namespace std;
+ 
+ 
+#define vi vector&lt;int&gt;
+#define vii vector&lt;pair&lt;int, int&gt;&gt;
+#define pii pair&lt;int, int&gt;
+#define ll long long
+#define pll pair&lt;ll, ll&gt;
+ 
+const ll INF = 2e18;
+ 
+void solve() {
+    int n;
+    cin &gt;&gt; n;
+    vi a(n);
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+ 
+ 
+    vi odd, even;
+ 
+    for (int i = 0; i &lt; n; i++) {
+        if (a[i] &amp; 1) odd.push_back(a[i]);
+        else even.push_back(a[i]);
+    }
+ 
+    sort(odd.begin(), odd.end());
+    sort(even.begin(), even.end());
+    reverse(even.begin(), even.end());
+ 
+    vector&lt;ll&gt; prefeven((int)even.size() + 1);
+ 
+    if (even.size() &gt; 0) {
+        prefeven[0] = 0;
+        for (int i = 0; i &lt; even.size(); i++) prefeven[i + 1] = prefeven[i] + even[i];
+    }
+ 
+    ll ans = -INF;
+ 
+    int cntodd = (int)odd.size();
+    int cnteven = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (a[i] % 2 == 0) cnteven++;
+    }
+ 
+    int odd1 = 1, even1 = 0;
+ 
+    if (odd.size() == 0) odd1 = 0, even1 = 1;
+ 
+    for (int k = 1; k &lt;= n; k++) {
+        if (k &gt; 1) {
+            if (even1 &lt; even.size()) even1++;
+            else {
+                if (odd1 + 2 &lt;= odd.size() &amp;&amp; even1 &gt; 0) {
+                    odd1 += 2;
+                    even1--;
+                }
+                else {
+                    odd1++;
+                }
+            }
+        }
+        if (odd1 &amp; 1) {
+            cout &lt;&lt; odd.back() + prefeven[even1] &lt;&lt; " ";
+        }
+        else {
+            cout &lt;&lt; 0 &lt;&lt; " ";
+        }
+    }
+    cout &lt;&lt; '\n';
+}
+ 
+ 
+int main() {
+    srand(time(0));
+    ios::sync_with_stdio(0);
+    cout.tie(0), cin.tie(0);
+    int T = 1;
+    cin &gt;&gt; T;
+    while (T--) {
+        solve();
+    }
+}</code></pre></div></div><h3><a>2176D - Fibonacci Paths</a></h3><p>In this Editorial, we will refer to simple paths in the graph, where the sequence of numbers forms a generalized Fibonacci sequence, as Fibonacci paths.</p> <div><b>Hints</b><div><div><b>Hint 1</b><div><p>Think about what the simplest Fibonacci paths look like.</p></div></div> <div><b>Hint 2</b><div><p>The simplest Fibonacci paths are paths of two vertices ($u,v$) connected by an edge. Moreover, any edge in the graph is a Fibonacci path, as the corresponding sequence of numbers (the ends of the edge) consists of only two numbers.</p><p>Now think about what longer Fibonacci paths look like.</p></div></div> <div><b>Hint 3</b><div><p>Longer Fibonacci paths consist of a sequence of edges such that the numbers at the ends of the first edge are arbitrary. But the number at the end of any other edge is the sum of the numbers at the ends of the previous edge and the beginning of the current edge. </p><p><img></p><p>Think about dynamic programming on edges.</p></div></div></div></div> <div><b>Solution</b><div><p>Let's count $dp[uv]$ — the number of Fibonacci paths that start with the edge ($u,v$). The transitions in such dynamics will look like $dp[uv]=\sum dp[vw]$, for such edges ($v,w$) for which $cost[w]=cost[u]+cost[v]$.</p><p>How to compute such dynamics if it depends on the order of processing edges? We could introduce a parameter $k$ — fix the length of the Fibonacci path, and then the dynamics would look like $dp[uv][k]=\sum dp[vw][k-1]$. But there is a simpler way.</p><p>Notice that in a Fibonacci path, for each subsequent edge, the sum of the numbers at its ends is strictly greater than the sum of the numbers at the ends of the previous edge. This means that edges with a greater sum of numbers should be processed strictly before edges with a smaller sum of numbers, and the order of processing edges with the same sum can be arbitrary, as they cannot be part of the same Fibonacci path.</p><p>Then we will sort the edges, and it will remain only to quickly recalculate the sum $dp[uv]=\sum dp[vw]$ from the dynamics. Naively searching for edges ($v, w$) where $cost[w]=cost[u]+cost[v]$ will not work, as the asymptotic complexity of such a solution will easily be $O(E^2)$ or worse.</p><p>Therefore, we will compress edges with the same value at the end and coming from the same vertex together. For each vertex $u$, we will maintain a dictionary $dp[u][cost]$ — the number of Fibonacci paths from vertex $u$ that go to some vertex $v$ with value $cost$.</p><p>The recalculation of this dynamics is such that $dp[u][cost[v]] = dp[u][cost[v]] + (1 + dp[v][cost[u] + cost[v]])$ — the value of the dynamics $dp[u][cost[v]]$ is incremented by the number of paths from vertex $v$ with cost $cost[u]+cost[v]$, plus one for the path from a single edge ($u,v$).</p><p>The asymptotic complexity of the solution is $O(E\cdot\operatorname{log}(E))$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include &lt;bits/stdc++.h&gt;
+ 
+using namespace std;
+ 
+#define vi vector&lt;int&gt;
+#define vii vector&lt;pair&lt;int, int&gt;&gt;
+#define pii pair&lt;int, int&gt;
+#define ll long long
+#define pll pair&lt;ll, ll&gt;
+ 
+const ll INF = 2e18;
+const int MOD = 998244353;
+ 
+struct Edge {
+    int u, v;
+    ll s;
+    Edge(){}
+    Edge(int u, int v, ll s) : u(u), v(v), s(s){}
+    bool operator &lt; (const Edge &amp;other) const {
+        return s &lt; other.s;
+    }
+};
+ 
+void add(int &amp;a, int b) {
+    a += b;
+    if (a &gt;= MOD) a -= MOD;
+}
+ 
+ 
+void solve() {
+    int n, m;
+    cin &gt;&gt; n &gt;&gt; m;
+    vector &lt;ll&gt; a(n);
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+    vector &lt;vi&gt; g(n);
+    vector &lt;Edge&gt; edges;
+ 
+    for (int i = 0; i &lt; m; i++) {
+        int u, v;
+        cin &gt;&gt; u &gt;&gt; v;
+        u--;
+        v--;
+        g[u].push_back(v);
+        edges.push_back(Edge(u, v, a[u] + a[v]));
+    }
+ 
+    sort(edges.begin(), edges.end());
+    reverse(edges.begin(), edges.end());
+ 
+    vector&lt;map &lt;ll, int&gt;&gt; sumdp(n);
+ 
+    int ans = 0;
+ 
+    for (auto e : edges) {
+        int u = e.u;
+        int v = e.v;
+        ll s = e.s;
+        //cout &lt;&lt; u &lt;&lt; " " &lt;&lt; v &lt;&lt; " " &lt;&lt; s &lt;&lt; endl;
+        int curdp = sumdp[v][s];
+        add(curdp, 1);
+        add(sumdp[u][a[v]], curdp);
+        add(ans, curdp);
+    }
+ 
+    cout &lt;&lt; ans &lt;&lt; "\n";
+}
+ 
+ 
+int main() {
+    srand(time(0));
+    ios::sync_with_stdio(0);
+    cout.tie(0), cin.tie(0);
+    int T = 1;
+    cin &gt;&gt; T;
+    while (T--) {
+        solve();
+    }
+}
+</code></pre></div></div><h3><a>2176E - Remove at the lowest cost</a></h3> <div><b>Hints</b><div><div><b>Hint 1</b><div><p>Come up with a solution to the problem without queries.</p></div></div> <div><b>Hint 2</b><div><p>Let's look at the maximum elements. What can you say about the segments between them?</p></div></div></div></div> <div><b>Solution without queries</b><div><p>Let's first provide a theoretical estimate for the answer, followed by an algorithm that achieves this estimate.</p><p>Let's introduce $\operatorname{f}(l, r, x)$, which means the following: suppose we only consider the elements $a_l, a_{l + 1}, \ldots, a_{r - 1}$, and we can eliminate each of them using an element with a removal cost of $x$. What is the minimum removal cost for the entire range? Let's assume that we pass the best possible value to $x$.</p><p>Then let $p_1, p_2, \ldots, p_m$ be the positions of all the maxima on the interval. Note the following facts:</p> <ul>   <li><p>For any $i, j$ for which there exists $k$ such that $l \leq i \lt p_k \lt j \lt r$, there is no sequence of operations in which one of these elements removes the other</p></li>   <li><p>At least one of the elements $p$ must be removed by an element outside this interval</p></li>   <li><p>The elements $p_1, p_2, \ldots, p_m$ can be removed either for the cost of $x$ or for the cost of another maximum element</p></li> </ul><p>Define $x' = min(x, c_{p_1}, c_{p_2}, \ldots, c_{_m})$. Then from these three remarks, we can conclude that, with the optimal choice of $x$ earlier, $\operatorname{f}(l, r, x) = x' \cdot m + \operatorname{f}(l, p_1, x') + \operatorname{f}(p_1 + 1, p_2, x') + \ldots + \operatorname{f}(p_m + 1, r, x')$.</p><p>This is true because, according to point 2, there must be at least one element that is removed by an element outside the interval. According to point 3, we can remove the remaining $m - 1$ maxima only using $x$ and other elements $p_i$, and the remaining maximum is $x'$(according to the condition). And according to point 1, all the segments are independent of each other, if we do not consider the maxima.</p><p>In this case, the answer to the problem is $\operatorname{f}(0, n, inf) - inf$.</p><p>Now, we will show that this sequence of deletions is valid.</p><p>We will also recursively remove segments, but with the condition that this minimum element outside the segment will lie strictly to the left or to the right of the segment $l, r$. Then, when we have selected $x'$, we can perform the following process: </p><p>We have a set of segments $(l_1, r_1), \ldots, (l_{m + 1}, r_{m + 1})$. We will find a segment that is a neighbor of the element $x'$, and we will recursively remove it. After that, this optimal neighbor will have one of the maximum elements as a neighbor (or we will have removed the entire segment). We remove it for $x'$.</p><p>This process will end when there is exactly one element that can be removed for $x'$. It is easy to see that we have reached our estimate, which means that the recursive algorithm above actually returns the answer to the problem.</p></div></div> <div><b>Hint 3</b><div><p>What is the structure of the recursive calls to the function $\operatorname{f}$? Can we remember it and then use it to efficiently process requests? For which elements will the cost of deleting them change when we set it to zero?</p></div></div> <div><b>Solution with queries</b><div><p>Note that the structure of the function calls $\operatorname{f}$ is a tree. Let's save it and remember the price we paid for removing each element, let's call it $r_i$.</p><p>Then, when the request to zero $c_{p_i}$ comes, we take the node for which $p_i$ is one of the maximums and perform a depth-first search on the subtree of this node, avoiding the nodes that have already been zeroed. Thus, we change the corresponding values of $r_i$ to $0$ and recalculate the global answer.</p><p>The complexity of the solution is $O(n \log{n})$, as we need to calculate the maximum on a segment to implement the function $\operatorname{f}$, which may require a segment tree or a sparse table.</p><p>There may be other approaches to the problem.</p></div></div> <div><b>Implementation</b><div><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;algorithm&gt;
+#include &lt;deque&gt;
+#include &lt;queue&gt;
+#include &lt;iomanip&gt;
+ 
+using namespace std;
+ 
+#define ll long long
+#define vi vector&lt;int&gt;
+#define pii pair&lt;int, int&gt;
+#define vii vector&lt;pii&gt;
+ 
+ 
+const int N = 505010;
+const int MOD = 1e9 + 7;
+ 
+vi g[3 * N];
+int cost1[3 * N], cost2[3 * N];
+int tree[4 * N], pos[4 * N], a[N], c[N];
+int nxtL[N], nxtR[N];
+int num[N];
+int n, q;
+ 
+void build(int v, int tl, int tr) {
+    if (tl == tr) {
+        tree[v] = a[tl];
+        pos[v] = tl;
+        return;
+    }
+    int tm = (tl + tr) / 2;
+    build(v * 2, tl, tm);
+    build(v * 2 + 1, tm + 1, tr);
+    if (tree[v * 2] &gt; tree[v * 2 + 1]) {
+        tree[v] = tree[v * 2];
+        pos[v] = pos[v * 2];
+    }
+    else {
+        tree[v] = tree[v * 2 + 1];
+        pos[v] = pos[v * 2 + 1];
+    }
+}
+ 
+pii getmax(int v, int tl, int tr, int l, int r) {
+    if (l &gt; r) return { -1, -1 };
+    if (l == tl &amp;&amp; r == tr) {
+        return { tree[v], pos[v] };
+    }
+    int tm = (tl + tr) / 2; 
+    pii tmp = max(getmax(v * 2, tl, tm, l, min(r, tm)), getmax(v * 2 + 1, tm + 1, tr, max(l, tm + 1), r));
+    return tmp;
+}
+ 
+ 
+int state = -1;
+ll ans;
+ 
+void addEdge(int v, int u) {
+    if (v == -1 || u == -1) return;
+    g[v].push_back(u);
+}
+ 
+int it = 0;
+ 
+int precalc(int l, int r, int minc) {
+    int xx = minc;
+    state++;
+    int vres = state;
+    if (l &gt; r) return vres;
+    pii p = getmax(1, 0, n - 1, l, r);
+
+    vi t;
+ 
+    int pos = p.second;
+    while (pos &gt;= l) {
+        t.push_back(pos);
+        pos = nxtL[pos];
+    }
+ 
+    reverse(t.begin(), t.end());
+ 
+    pos = nxtR[p.second];
+    while (pos &lt;= r) {
+        t.push_back(pos);
+        pos = nxtR[pos];
+    }
+ 
+    for (int x : t) minc = min(minc, c[x]);
+    for (int x : t) num[x] = vres;
+    if (xx &lt;= (int)1e9) ans += minc;
+ 
+    cost1[vres] = minc;
+ 
+    ans += 1ll * minc * ((int)t.size() - 1);
+    addEdge(vres, precalc(l, t[0] - 1, minc));
+ 
+    for (int i = 1; i &lt; t.size(); i++) {
+        addEdge(vres, precalc(t[i - 1] + 1, t[i] - 1, minc));
+    }
+ 
+    addEdge(vres, precalc(t.back() + 1, r, minc));
+ 
+    for (int v : t) num[v] = vres;
+    return vres;
+}
+ 
+void go(int v) {
+    if (!cost1[v]) return;
+    if (!g[v].size()) return;
+    if (v == 1) ans -= 1ll * ((int)g[v].size() - 2) * cost1[v];
+    else ans -= 1ll * ((int)g[v].size() - 1) * cost1[v];
+    cost1[v] = 0;
+    for (int u : g[v]) {
+        go(u);
+    }
+ 
+ 
+}
+ 
+void solve() {
+    cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; c[i];
+    vi p(n);
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; p[i], p[i]--;
+    map &lt;int, int&gt; lst;
+    for (int i = 0; i &lt; n; i++) {
+        if (lst.find(a[i]) == lst.end()) nxtL[i] = -1;
+        else nxtL[i] = lst[a[i]];
+        lst[a[i]] = i;
+    }
+    lst.clear();
+    for (int i = n - 1; i &gt;= 0; i--) {
+        if (lst.find(a[i]) == lst.end()) nxtR[i] = n;
+        else nxtR[i] = lst[a[i]];
+        lst[a[i]] = i;
+    }
+ 
+    build(1, 0, n - 1);
+    for (int i = 0; i &lt;= 3 * n; i++) g[i].clear();
+    ans = 0;
+    state = 0;
+    int root = precalc(0, n - 1, (int)1e9 + 1);
+    cout &lt;&lt; ans &lt;&lt; " ";
+ 
+    for (int i = 0; i &lt; n; i++) {
+        int j = num[p[i]];
+        go(j);
+        cout &lt;&lt; ans &lt;&lt; " ";
+    }
+    
+    cout &lt;&lt; "\n";
+}
+ 
+int main()
+{
+    int T = 1;
+    cin &gt;&gt; T;
+    while (T--) {
+        solve();
+    }
+    return 0;
+}
+</code></pre></div></div><h3><a>2176F - Omega Numbers</a></h3> <div><b>Hints</b><div><div><b>Hint 1</b><div><p>Try to express $\omega(x \cdot y)$ in terms of $\omega(x)$ and $\omega(y)$.</p></div></div> <div><b>Hint 2</b><div><p>$\omega(x \cdot y) = \omega(x) + \omega(y) - \omega(\operatorname{gcd}(x,y))$. How large can $\omega(x)$ and $\omega(x \cdot y)$ be?</p></div></div> <div><b>Hint 3</b><div><p>$\omega(x) \leq 6$, $\omega(x \cdot y) \leq 12$. How can we count the number of pairs ($x,y$) with a fixed sum $\omega(x)+\omega(y)=const$ and a fixed $\operatorname{gcd}(x,y)=const$?</p></div></div></div></div> <div><b>Solution</b><div><p>Let $K$ denote the maximum number of unique primes in the factorization of any number under the given constraints. In this problem, $K \leq 6$, and asymptotically $K=O(\operatorname{log}(maxA))$.</p><p>Let's try to compute $dp[g][sum_{len}]$ — the number of ordered pairs ($i,j$) such that $\operatorname{gcd}(a_i,a_j)=g$, and $\omega(a_i)+\omega(a_j)=sum_{len}$. If we can compute this dynamic programming, then the answer to the problem is: $\sum_{g=1}^{g=n}\sum_{len=1}^{len=2 \cdot K}dp[g][sum_{len}] \cdot (sum_{len}-\omega(g))^k$.</p><p>A well-known method can be used to count the number of pairs of numbers in the array ($i,j$) for which $\operatorname{gcd}(a_i,a_j)=g$ for any number $g$ from $1$ to $maxA$. Let's modify this method for our problem.</p><p>Let $cnt[x][len]$ be the number of numbers in the original array that are divisible by $x$, and for which $\omega(x)$ equals $len$.</p><p>To compute this auxiliary dynamic programming, we can iterate over each $x$ from $1$ to $maxA$, and for each $x$, iterate over its multiples and add to $cnt[x][\omega(i \cdot x)]$ the count of multiples $i \cdot x$ from the array. The asymptotic complexity of this counting is $O(n \cdot \operatorname{log}(n))$ (partial sums of the harmonic series).</p><p>Now we are ready to compute the dynamic programming $dp[g][sum_{len}]$. Let's iterate over the greatest common divisor $g$ from $maxA$ down to $1$. If we simply wanted to count the number of pairs with $\operatorname{gcd}=g$, we would subtract the already counted pairs with larger multiples of $\operatorname{gcd}$.</p><p>But now we also have a fixed total length $\omega(x)$ of both numbers in the pair. Therefore, for a fixed $g$, we will also iterate over 2 parameters — $len_a$ and $len_b$, that is, $\omega(a)$ and $\omega(b)$ for both numbers.</p><p>Then $dp[g][sum_{len}]=dp[g][\omega(a) + \omega(b)]=dp[g][i+j]=cnt[g][i] \cdot cnt[g][j]$, where $i,j$ are iterated from $1$ to $K$. Here we also need to be careful and account for the case when $i=j$, in which case we add $\frac{cnt[g][i] \cdot (cnt[g][i] - 1)}{2}$ to $dp[g][i+j]$.</p><p>Next, we simply iterate over the multiples of $g$: $2 \cdot g, 3 \cdot g, \ldots$, to subtract the intersections $dp[g][sum_{len}] = dp[g][sum_{len}] - dp[i \cdot g][sum_{len}]$.</p><p>The asymptotic complexity of the solution is $O(maxA \cdot (K^2 + K \cdot \operatorname{log}(maxA)))$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include &lt;bits/stdc++.h&gt;
+ 
+using std::cin;
+using std::cout;
+using vi = std::vector&lt;int&gt;;
+using vvi = std::vector&lt;vi&gt;;
+using ll = long long;
+ 
+const auto ready = []()
+    {
+        cin.tie(0);
+        std::ios_base::sync_with_stdio(false);
+        return true;
+    }();
+ 
+ll binpow(ll a, ll p, ll mod)
+{
+    ll res = 1;
+    ll mult = a;
+    while (p) {
+        if (p &amp; 1) res = res * mult % mod;
+        mult = mult * mult % mod;
+        p &gt;&gt;= 1;
+    }
+    return res;
+}
+ 
+const ll mod = 998244353;
+const int max_a = 2e5 + 10;
+const int max_len = 6;
+vi fi_div(max_a);
+vi num_len(max_a);
+ 
+void precalc() {
+    // Here we precompute the number of unique primes in each number, i.e. w(n)
+    for (int i = 2; i &lt; max_a; ++i) {
+        if (fi_div[i] == 0) {
+            for (int j = i; j &lt; max_a; j += i) {
+                if (fi_div[j] == 0) fi_div[j] = i;
+            }
+        }
+    }
+ 
+    for (int i = 2; i &lt; max_a; ++i) {
+        int x = i;
+        int len = 0;
+        while (x &gt; 1) {
+            ++len;
+            int tmp = fi_div[x];
+            while (fi_div[x] == tmp) x /= tmp;
+        }
+        num_len[i] = len;
+    }
+}
+ 
+void solve() {
+    int n, k;
+    cin &gt;&gt; n &gt;&gt; k;
+ 
+    vi vec(n);
+    for(int i = 0; i &lt; n; ++i) cin &gt;&gt; vec[i];
+ 
+    vvi cnt(n + 1, vi(max_len + 1));
+ 
+    for(int i = 0; i &lt; n; ++i) {
+        int x = vec[i];
+        cnt[vec[i]][num_len[x]] += 1;
+    }
+    
+    // Here we calcualte auxilary dp - cnt[x][len] - how many numbers with w(n) = len are divisible by x
+    for (int i = 1; i &lt; n + 1; ++i) {
+        vi dp(max_len + 1);
+ 
+        for (int j = i; j &lt; n + 1; j += i) {
+            for(int s =0 ; s &lt; max_len + 1; ++s) dp[s] += cnt[j][s];
+        }
+        cnt[i] = dp;
+    }
+    
+    vvi dp(n + 1, vi(2 * max_len + 1));
+    ll ans = 0LL;
+    
+    // Here we calcualte dp[g][len]
+    for (int g = n; g &gt;= 1; --g) {
+        // Account for cases len_a != len_b
+        for (int len1 = 0; len1 &lt;= max_len; ++len1) {
+            for (int len2 = len1 + 1; len2 &lt;= max_len; ++len2) {
+                dp[g][len1 + len2] += 1LL * cnt[g][len1] * cnt[g][len2] % mod;
+                dp[g][len1 + len2] %= mod;
+            }
+        }
+        // Account for cases len_a = len_b
+        for (int len = 0; len &lt;= max_len; ++len) {
+            dp[g][len + len] += 1LL * cnt[g][len] * (cnt[g][len] - 1) / 2 % mod;
+            dp[g][len + len] %= mod;
+        }
+        
+        // Subtruct states with where gcd is multiple of current g
+        for (int j = 2 * g; j &lt; n + 1; j += g) {
+            for(int s = 0; s &lt; 2 * max_len + 1; ++s) {
+                dp[g][s] -= dp[j][s];
+                dp[g][s] %= mod;
+            }
+        }
+        
+        for(int s = 0; s &lt;  2 * max_len + 1; ++s) {
+            dp[g][s] %= mod;
+            dp[g][s] += mod;
+            dp[g][s] %= mod;
+        }
+    
+        // Add k-th powers to the answer
+        int gcd_len = num_len[g];
+        for (int len = 0; len &lt; 2 * max_len + 1; ++len) {
+            int rad = len - gcd_len;
+            ans += dp[g][len] % mod * binpow(rad, k, mod) % mod;
+            ans %= mod;
+        }
+ 
+    }
+    cout &lt;&lt; ans &lt;&lt; "\n";
+}
+ 
+int main()
+{
+    precalc();
+    int t;
+    cin &gt;&gt; t;
+    while (t--) solve();
+    return 0;
+}
+</code></pre></div></div><p>Tutorial of <a>Codeforces Round 1070 (Div. 2) </a></p>

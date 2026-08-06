@@ -4,36 +4,32 @@ using namespace std;
 
 #define int long long
 
-void solve() {
-  int n, h, l;
-  cin >> n >> h >> l;
+/**
+  constants: LLONG_MAX, LLONG_MIN
+  binary search: left + (right - left) / 2
+*/
 
-  int maximum = max(h, l);
-  int minimum = min(h, l);
+int ceil_division(int numerator, int denominator) {
+  return numerator / denominator +
+         (((numerator ^ denominator) >= 0) && (numerator % denominator != 0));
+}
+
+void solve() {
+  int n;
+  cin >> n;
 
   vector<int> a(n);
   for (int i = 0; i < n; ++i)
     cin >> a[i];
 
-  sort(a.begin(), a.end());
-
-  int ans = 0;
-  int i = 0;
-  int j = n - 1;
-  while (i < j) {
-    if (a[j] > maximum) {
-      --j;
-      continue;
-    }
-    if (a[i] > minimum) {
-      break;
-    }
-    ++ans;
-    ++i;
-    --j;
+  int removable = 0;
+  int runningMax = 0;
+  for (int i = 0; i < n; ++i) {
+    if (a[i] < runningMax) ++removable;
+    runningMax = max(runningMax, a[i]);
   }
 
-  cout << ans << endl;
+  cout << removable << endl;
 }
 
 signed main() {

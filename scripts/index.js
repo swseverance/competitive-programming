@@ -1,6 +1,6 @@
 "use strict";
 
-console.log = (...args) => process.stdout.write(args.join(" ") + "\n");
+// console.log = (...args) => process.stdout.write(args.join(" ") + "\n");
 
 const rl = require("readline").createInterface({
   input: process.stdin,
@@ -19,28 +19,37 @@ const getNums = () => nextLine().then((line) => line.split(/\s+/).map(Number));
 
 const nonDecreasing = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-const solve = async () => {
-  const [n, h, l] = await getNums();
-  const a = await getNums();
-  a.sort(nonDecreasing);
-  const max = Math.max(h, l);
-  const min = Math.min(h, l);
-  let ans = 0;
-  let i = 0;
-  let j = n - 1;
-  while (i < j) {
-    if (a[j] > max) {
-      --j;
-      continue;
-    }
-    if (a[i] > min) {
-      break;
-    }
-    ++ans;
-    ++i;
-    --j;
+class Pattern {
+  constructor(values) {
+    this.values = values;
+    this.index = 0;
   }
-  console.log(ans);
+
+  next() {
+    const value = this.values[this.index];
+    this.index = (this.index + 1) % this.values.length;
+    return value;
+  }
+}
+
+const solve = async () => {
+  let [n, l, r] = await getNums();
+  --l;
+  --r;
+  
+  const larger = new Pattern([8, 16, 32, 16]);
+  const smaller = new Pattern([1, 2, 4, 2]);
+  const arr = new Array(n).fill('X');
+  
+  for (let i = 0; i < n; ++i) {
+    if (i < l || i > r) {
+      arr[i] = larger.next();
+    } else {
+      // arr[i] = smaller.next();
+    }
+  }
+  
+  console.log(arr.join(' '));
 };
 
 (async () => {

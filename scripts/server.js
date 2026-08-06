@@ -49,6 +49,23 @@ app.post("/write", (req, res) => {
   }
 });
 
+const saveHtml = (filename) => (req, res) => {
+  try {
+    const { html } = req.body;
+    if (typeof html !== "string" || !html) {
+      res.status(400).send("Missing html field");
+      return;
+    }
+    fs.writeFileSync(path.join(__dirname, "../analysis", filename), html + "\n");
+    res.send("OK");
+  } catch (e) {
+    res.status(400).send(e.message);
+  }
+};
+
+app.post("/analyze", saveHtml("problem.html"));
+app.post("/editorial", saveHtml("editorial.html"));
+
 app.listen(PORT, "127.0.0.1", () => {
   console.log(`Listening on http://127.0.0.1:${PORT}`);
 });

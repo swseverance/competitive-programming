@@ -50,6 +50,65 @@ function getProblemInfo() {
   return null;
 }
 
+function getCleanHtml(original) {
+  if (!original) return null;
+  const clone = original.cloneNode(true);
+
+  clone.querySelectorAll(".__ext-buttons").forEach((el) => el.remove());
+
+  clone.querySelectorAll('script[type^="math/tex"]').forEach((script) => {
+    const isDisplay = /mode=display/.test(script.getAttribute("type"));
+    const tex = script.textContent;
+
+    let prev = script.previousElementSibling;
+    while (prev && (prev.classList.contains("MathJax") || prev.classList.contains("MathJax_Preview"))) {
+      const toRemove = prev;
+      prev = prev.previousElementSibling;
+      toRemove.remove();
+    }
+
+    script.replaceWith(document.createTextNode(isDisplay ? `$$${tex}$$` : `$${tex}$`));
+  });
+
+  clone.querySelectorAll("pre code").forEach((code) => {
+    code.textContent = code.textContent;
+  });
+
+  clone.querySelectorAll("*").forEach((el) => {
+    for (const attr of Array.from(el.attributes)) el.removeAttribute(attr.name);
+  });
+
+  return clone.innerHTML;
+}
+
+function getProblemHtml() {
+  return getCleanHtml(document.querySelector(".problem-statement"));
+}
+
+function getEditorialHtml() {
+  return getCleanHtml(document.querySelector(".ttypography"));
+}
+
+function addCornerButton(container, label, onClick) {
+  if (getComputedStyle(container).position === "static") {
+    container.style.position = "relative";
+  }
+
+  const btn = document.createElement("button");
+  btn.textContent = label;
+  btn.className = "__ext-buttons";
+  btn.style.position = "absolute";
+  btn.style.top = "8px";
+  btn.style.right = "8px";
+  btn.style.zIndex = "9999";
+  btn.style.padding = "10px 16px";
+  btn.style.borderRadius = "8px";
+  btn.style.cursor = "pointer";
+  btn.addEventListener("click", onClick);
+  container.append(btn);
+  return btn;
+}
+
 const LANG_OPTION_PATTERN = {
   js: /Node\.js/i,
   cpp: /G\+\+17/i,
@@ -102,6 +161,27 @@ if (window.location.pathname === "/problemset/submit") {
       }
     })();
   }
+} else if (/^\/blog\/entry\/\d+/.test(window.location.pathname)) {
+  const post = document.querySelector(".ttypography");
+  if (post) {
+    addCornerButton(post, "Send Editorial", async () => {
+      const html = getEditorialHtml();
+      if (!html) {
+        showPopup("Could not find editorial content", true);
+        return;
+      }
+      try {
+        await fetch(`${SERVER}/editorial`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ html }),
+        });
+        showPopup("Sent editorial");
+      } catch {
+        showPopup("Server not running", true);
+      }
+    });
+  }
 } else {
   const div = document.querySelector(".sample-tests .section-title");
 
@@ -110,6 +190,7 @@ if (window.location.pathname === "/problemset/submit") {
     div.style.padding = "0 0 8px 0";
 
     const btnContainer = document.createElement("div");
+    btnContainer.className = "__ext-buttons";
     btnContainer.style.marginLeft = "auto";
     btnContainer.style.display = "flex";
     btnContainer.style.gap = "8px";
@@ -175,6 +256,27 @@ if (window.location.pathname === "/problemset/submit") {
       }
     });
 
+    const claudeBtn = document.createElement("button");
+    claudeBtn.textContent = "Send to Claude";
+
+    claudeBtn.addEventListener("click", async () => {
+      const html = getProblemHtml();
+      if (!html) {
+        showPopup("Could not find problem statement", true);
+        return;
+      }
+      try {
+        await fetch(`${SERVER}/analyze`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ html }),
+        });
+        showPopup("Sent to Claude");
+      } catch {
+        showPopup("Server not running", true);
+      }
+    });
+
     const makeSubmitBtn = (label, lang) => {
       const btn = document.createElement("button");
       btn.textContent = label;
@@ -193,7 +295,7 @@ if (window.location.pathname === "/problemset/submit") {
     const jsBtn = makeSubmitBtn("JavaScript", "js");
     const cppBtn = makeSubmitBtn("C++", "cpp");
 
-    btnContainer.append(localBtn, jsBtn, cppBtn);
+    btnContainer.append(localBtn, claudeBtn, jsBtn, cppBtn);
     div.append(btnContainer);
   }
 }
