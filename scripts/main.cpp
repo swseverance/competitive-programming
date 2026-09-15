@@ -1,24 +1,44 @@
 #include <bits/stdc++.h>
+#include <utility>
+
 using namespace std;
 
+#define int long long
+
+int ceil_div(int a, int b) { return (a + b - 1) / b; }
+
+
+
 void solve() {
-    int n;
-    cin >> n;
-    vector<int> a(n);
-    for (auto &x : a) cin >> x;
+  int n;
+  cin >> n;
 
-    int cnt = 0;
-    for (int i = 0; i < n; i++) {
-        cnt += (a[i] % 2 != (i + 1) % 2);
-    }
+  vector<pair<int, int>> pairs(n);
+  for (int i = 0; i < n; ++i) {
+    cin >> pairs[i].first >> pairs[i].second;
+  }
 
-    cout << (cnt == 0 || cnt == n ? "YES" : "NO") << '\n';
+  set<pair<int, int>> visited;
+  int groups = 0;
+  for (auto coordinates : pairs) {
+    if (visited.count(coordinates))
+      continue;
+    ++groups;
+    int x = coordinates.first;
+    int y = coordinates.second;
+
+  }
+  
+  cout << groups << endl;
 }
 
-int main() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int t;
-    cin >> t;
-    while (t--) solve();
+signed main() {
+  ios_base::sync_with_stdio(false);
+  cin.tie(nullptr);
+
+  int numTests = 1;
+  // cin >> numTests;
+
+  while (numTests--)
+    solve();
 }

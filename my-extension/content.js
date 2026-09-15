@@ -28,6 +28,10 @@ style.textContent = `
 `;
 document.head.append(style);
 
+document.querySelectorAll(".tag-box").forEach((tag) => {
+  tag.textContent = "XXX";
+});
+
 function showPopup(message, isError = false) {
   document.getElementById("__popup")?.remove();
   const popup = document.createElement("div");

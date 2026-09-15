@@ -23,7 +23,7 @@ app.get("/code", (req, res) => {
     if (lang === "cpp") {
       let code = fs.readFileSync(path.join(__dirname, "main.cpp"), "utf-8");
       if (singleTest) {
-        code = code.replace("  int numTests;\n  cin >> numTests;", "  int numTests = 1;");
+        code = code.replace("  int numTests = 1;\n  cin >> numTests;", "  int numTests = 1;");
       }
       res.type("text/plain").send(code);
     } else {
