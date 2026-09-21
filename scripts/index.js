@@ -1,3 +1,18 @@
+const solve = async () => {
+  const n = await getNum();
+  const s = await getStr();
+  const zeroPre = new Array(n + 1).fill(0);
+  const onePre = new Array(n + 1).fill(0);
+  for (let i = 1; i < n + 1; ++i) zeroPre[i] = zeroPre[i - 1] + (s[i - 1] === "0" ? 1 : 0);
+  for (let i = 1; i < n + 1; ++i) onePre[i] = onePre[i - 1] + (s[i - 1] === "1" ? 1 : 0);
+  if (s[0] === "1") return print(zeroPre[n]);
+  let ans = onePre[n];
+  for (let i = 0; i < n; ++i) {
+    ans = min(ans, onePre[i] + (zeroPre[n] - zeroPre[i]));
+  }
+  print(ans);
+};
+
 const RED = 0;
 const BLACK = 1;
 
@@ -5,7 +20,7 @@ class RedBlackNode {
   constructor(key, value = key) {
     this.key = key;
     this.value = value;
-    this.color = RED; // new nodes are always inserted as RED
+    this.color = RED;
     this.parent = null;
     this.left = null;
     this.right = null;
@@ -22,10 +37,6 @@ class RedBlackTree {
     this.size = 0;
     this.compare = compare;
   }
-
-  // ---------------------------------------------------------------------
-  // Basic queries
-  // ---------------------------------------------------------------------
 
   isEmpty() {
     return this.root === this.NIL;
@@ -61,10 +72,6 @@ class RedBlackTree {
     while (node.right !== this.NIL) node = node.right;
     return node.key;
   }
-
-  // ---------------------------------------------------------------------
-  // Rotations
-  // ---------------------------------------------------------------------
 
   _leftRotate(x) {
     const y = x.right;
@@ -102,15 +109,10 @@ class RedBlackTree {
     x.parent = y;
   }
 
-  // ---------------------------------------------------------------------
-  // Insertion
-  // ---------------------------------------------------------------------
-
   insert(key, value = key) {
     let y = this.NIL;
     let x = this.root;
 
-    // Standard BST insert, but if key already exists just update value.
     while (x !== this.NIL) {
       y = x;
       const cmp = this.compare(key, x.key);
@@ -143,24 +145,20 @@ class RedBlackTree {
       if (z.parent === z.parent.parent.left) {
         const uncle = z.parent.parent.right;
         if (uncle.color === RED) {
-          // Case 1: uncle is red -> recolor and move up
           z.parent.color = BLACK;
           uncle.color = BLACK;
           z.parent.parent.color = RED;
           z = z.parent.parent;
         } else {
           if (z === z.parent.right) {
-            // Case 2: uncle black, z is a right child -> rotate to case 3
             z = z.parent;
             this._leftRotate(z);
           }
-          // Case 3: uncle black, z is a left child
           z.parent.color = BLACK;
           z.parent.parent.color = RED;
           this._rightRotate(z.parent.parent);
         }
       } else {
-        // Mirror image of the above (parent is a right child)
         const uncle = z.parent.parent.left;
         if (uncle.color === RED) {
           z.parent.color = BLACK;
@@ -180,10 +178,6 @@ class RedBlackTree {
     }
     this.root.color = BLACK;
   }
-
-  // ---------------------------------------------------------------------
-  // Deletion
-  // ---------------------------------------------------------------------
 
   delete(key) {
     const z = this._searchNode(key);
@@ -248,7 +242,6 @@ class RedBlackTree {
         let w = x.parent.right;
 
         if (w.color === RED) {
-          // Case 1: sibling is red
           w.color = BLACK;
           x.parent.color = RED;
           this._leftRotate(x.parent);
@@ -256,18 +249,15 @@ class RedBlackTree {
         }
 
         if (w.left.color === BLACK && w.right.color === BLACK) {
-          // Case 2: both of sibling's children are black
           w.color = RED;
           x = x.parent;
         } else {
           if (w.right.color === BLACK) {
-            // Case 3: sibling's right child is black
             w.left.color = BLACK;
             w.color = RED;
             this._rightRotate(w);
             w = x.parent.right;
           }
-          // Case 4: sibling's right child is red
           w.color = x.parent.color;
           x.parent.color = BLACK;
           w.right.color = BLACK;
@@ -275,7 +265,6 @@ class RedBlackTree {
           x = this.root;
         }
       } else {
-        // Mirror image (x is a right child)
         let w = x.parent.left;
 
         if (w.color === RED) {
@@ -306,10 +295,6 @@ class RedBlackTree {
     x.color = BLACK;
   }
 
-  // ---------------------------------------------------------------------
-  // Traversals
-  // ---------------------------------------------------------------------
-
   inorder() {
     const result = [];
     const walk = (node) => {
@@ -322,15 +307,11 @@ class RedBlackTree {
     return result;
   }
 
-  // ---------------------------------------------------------------------
-  // Validation (useful for testing that invariants hold)
-  // ---------------------------------------------------------------------
-
   isValid() {
     if (this.root.color !== BLACK) return false;
 
     const check = (node) => {
-      if (node === this.NIL) return 1; // black-height contribution of NIL
+      if (node === this.NIL) return 1;
 
       if (node.color === RED) {
         if (node.left.color === RED || node.right.color === RED) {
@@ -357,11 +338,6 @@ class RedBlackTree {
     }
   }
 }
-
-// ===========================================================================
-// OrderedMap - a Map-like structure that keeps keys in sorted order,
-// backed by a RedBlackTree.
-// ===========================================================================
 
 class OrderedMap {
   constructor(entries, compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0)) {
@@ -451,11 +427,6 @@ class OrderedMap {
   }
 }
 
-// ===========================================================================
-// OrderedSet - a Set-like structure that keeps values in sorted order,
-// backed by an OrderedMap (RedBlackTree).
-// ===========================================================================
-
 class OrderedSet {
   constructor(items, compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0)) {
     this._map = new OrderedMap(undefined, compare);
@@ -523,12 +494,6 @@ class OrderedSet {
   }
 }
 
-// ===========================================================================
-// Queue - a FIFO queue backed by an array with a head pointer, so dequeue
-// stays O(1) amortized (unlike Array#shift, which is O(n)). Good for BFS,
-// sliding windows, etc.
-// ===========================================================================
-
 class Queue {
   constructor(items) {
     this._items = items ? [...items] : [];
@@ -556,8 +521,6 @@ class Queue {
     if (this.isEmpty()) return undefined;
     const item = this._items[this._head++];
 
-    // Compact once the consumed prefix dominates, so _items doesn't grow
-    // unboundedly for a long-lived queue.
     if (this._head > 1024 && this._head * 2 > this._items.length) {
       this._items = this._items.slice(this._head);
       this._head = 0;
@@ -566,8 +529,6 @@ class Queue {
     return item;
   }
 
-  // Aliases so this reads naturally at either call site (push/pop or
-  // enqueue/dequeue).
   push(item) {
     return this.enqueue(item);
   }
@@ -589,11 +550,6 @@ class Queue {
     return "Queue";
   }
 }
-
-// ===========================================================================
-// PriorityQueue - a binary min-heap (by default) offering O(log n) push/pop
-// and O(1) peek. Pass a comparator to change ordering (e.g. for a max-heap).
-// ===========================================================================
 
 class PriorityQueue {
   constructor(items, compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0)) {
@@ -672,7 +628,6 @@ class PriorityQueue {
     }
   }
 
-  // Drains a clone in priority order. Does not mutate this queue.
   toSortedArray() {
     const clone = new PriorityQueue(this._heap, this._compare);
     const result = [];
@@ -804,10 +759,6 @@ const getNums = () => nextLine().then((line) => line.split(/\s+/).map(Number));
 const getInts = () => nextLine().then((line) => line.split(/\s+/).map(BigInt));
 
 const print = (s) => process.stdout.write(`${s}\n`);
-
-const solve = async () => {
-  
-};
 
 (async () => {
   const numTests = await getNum();
