@@ -2,14 +2,14 @@ const solve = async () => {
 
 };
 
-const RED = 0;
-const BLACK = 1;
-
 class RedBlackNode {
+  static RED = 0;
+  static BLACK = 1;
+
   constructor(key, value = key) {
     this.key = key;
     this.value = value;
-    this.color = RED;
+    this.color = RedBlackNode.RED;
     this.parent = null;
     this.left = null;
     this.right = null;
@@ -19,7 +19,7 @@ class RedBlackNode {
 class RedBlackTree {
   constructor(compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0)) {
     this.NIL = new RedBlackNode(null, null);
-    this.NIL.color = BLACK;
+    this.NIL.color = RedBlackNode.BLACK;
     this.NIL.left = this.NIL.right = this.NIL.parent = this.NIL;
 
     this.root = this.NIL;
@@ -130,42 +130,42 @@ class RedBlackTree {
   }
 
   _insertFixup(z) {
-    while (z.parent.color === RED) {
+    while (z.parent.color === RedBlackNode.RED) {
       if (z.parent === z.parent.parent.left) {
         const uncle = z.parent.parent.right;
-        if (uncle.color === RED) {
-          z.parent.color = BLACK;
-          uncle.color = BLACK;
-          z.parent.parent.color = RED;
+        if (uncle.color === RedBlackNode.RED) {
+          z.parent.color = RedBlackNode.BLACK;
+          uncle.color = RedBlackNode.BLACK;
+          z.parent.parent.color = RedBlackNode.RED;
           z = z.parent.parent;
         } else {
           if (z === z.parent.right) {
             z = z.parent;
             this._leftRotate(z);
           }
-          z.parent.color = BLACK;
-          z.parent.parent.color = RED;
+          z.parent.color = RedBlackNode.BLACK;
+          z.parent.parent.color = RedBlackNode.RED;
           this._rightRotate(z.parent.parent);
         }
       } else {
         const uncle = z.parent.parent.left;
-        if (uncle.color === RED) {
-          z.parent.color = BLACK;
-          uncle.color = BLACK;
-          z.parent.parent.color = RED;
+        if (uncle.color === RedBlackNode.RED) {
+          z.parent.color = RedBlackNode.BLACK;
+          uncle.color = RedBlackNode.BLACK;
+          z.parent.parent.color = RedBlackNode.RED;
           z = z.parent.parent;
         } else {
           if (z === z.parent.left) {
             z = z.parent;
             this._rightRotate(z);
           }
-          z.parent.color = BLACK;
-          z.parent.parent.color = RED;
+          z.parent.color = RedBlackNode.BLACK;
+          z.parent.parent.color = RedBlackNode.RED;
           this._leftRotate(z.parent.parent);
         }
       }
     }
-    this.root.color = BLACK;
+    this.root.color = RedBlackNode.BLACK;
   }
 
   delete(key) {
@@ -201,7 +201,7 @@ class RedBlackTree {
       y.color = z.color;
     }
 
-    if (yOriginalColor === BLACK) {
+    if (yOriginalColor === RedBlackNode.BLACK) {
       this._deleteFixup(x);
     }
 
@@ -226,62 +226,62 @@ class RedBlackTree {
   }
 
   _deleteFixup(x) {
-    while (x !== this.root && x.color === BLACK) {
+    while (x !== this.root && x.color === RedBlackNode.BLACK) {
       if (x === x.parent.left) {
         let w = x.parent.right;
 
-        if (w.color === RED) {
-          w.color = BLACK;
-          x.parent.color = RED;
+        if (w.color === RedBlackNode.RED) {
+          w.color = RedBlackNode.BLACK;
+          x.parent.color = RedBlackNode.RED;
           this._leftRotate(x.parent);
           w = x.parent.right;
         }
 
-        if (w.left.color === BLACK && w.right.color === BLACK) {
-          w.color = RED;
+        if (w.left.color === RedBlackNode.BLACK && w.right.color === RedBlackNode.BLACK) {
+          w.color = RedBlackNode.RED;
           x = x.parent;
         } else {
-          if (w.right.color === BLACK) {
-            w.left.color = BLACK;
-            w.color = RED;
+          if (w.right.color === RedBlackNode.BLACK) {
+            w.left.color = RedBlackNode.BLACK;
+            w.color = RedBlackNode.RED;
             this._rightRotate(w);
             w = x.parent.right;
           }
           w.color = x.parent.color;
-          x.parent.color = BLACK;
-          w.right.color = BLACK;
+          x.parent.color = RedBlackNode.BLACK;
+          w.right.color = RedBlackNode.BLACK;
           this._leftRotate(x.parent);
           x = this.root;
         }
       } else {
         let w = x.parent.left;
 
-        if (w.color === RED) {
-          w.color = BLACK;
-          x.parent.color = RED;
+        if (w.color === RedBlackNode.RED) {
+          w.color = RedBlackNode.BLACK;
+          x.parent.color = RedBlackNode.RED;
           this._rightRotate(x.parent);
           w = x.parent.left;
         }
 
-        if (w.right.color === BLACK && w.left.color === BLACK) {
-          w.color = RED;
+        if (w.right.color === RedBlackNode.BLACK && w.left.color === RedBlackNode.BLACK) {
+          w.color = RedBlackNode.RED;
           x = x.parent;
         } else {
-          if (w.left.color === BLACK) {
-            w.right.color = BLACK;
-            w.color = RED;
+          if (w.left.color === RedBlackNode.BLACK) {
+            w.right.color = RedBlackNode.BLACK;
+            w.color = RedBlackNode.RED;
             this._leftRotate(w);
             w = x.parent.left;
           }
           w.color = x.parent.color;
-          x.parent.color = BLACK;
-          w.left.color = BLACK;
+          x.parent.color = RedBlackNode.BLACK;
+          w.left.color = RedBlackNode.BLACK;
           this._rightRotate(x.parent);
           x = this.root;
         }
       }
     }
-    x.color = BLACK;
+    x.color = RedBlackNode.BLACK;
   }
 
   inorder() {
@@ -297,13 +297,13 @@ class RedBlackTree {
   }
 
   isValid() {
-    if (this.root.color !== BLACK) return false;
+    if (this.root.color !== RedBlackNode.BLACK) return false;
 
     const check = (node) => {
       if (node === this.NIL) return 1;
 
-      if (node.color === RED) {
-        if (node.left.color === RED || node.right.color === RED) {
+      if (node.color === RedBlackNode.RED) {
+        if (node.left.color === RedBlackNode.RED || node.right.color === RedBlackNode.RED) {
           throw new Error(`Red-red violation at key ${node.key}`);
         }
       }
@@ -315,7 +315,7 @@ class RedBlackTree {
         throw new Error(`Black-height mismatch at key ${node.key}`);
       }
 
-      return leftHeight + (node.color === BLACK ? 1 : 0);
+      return leftHeight + (node.color === RedBlackNode.BLACK ? 1 : 0);
     };
 
     try {
