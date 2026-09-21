@@ -1,16 +1,5 @@
 const solve = async () => {
-  const n = await getNum();
-  const s = await getStr();
-  const zeroPre = new Array(n + 1).fill(0);
-  const onePre = new Array(n + 1).fill(0);
-  for (let i = 1; i < n + 1; ++i) zeroPre[i] = zeroPre[i - 1] + (s[i - 1] === "0" ? 1 : 0);
-  for (let i = 1; i < n + 1; ++i) onePre[i] = onePre[i - 1] + (s[i - 1] === "1" ? 1 : 0);
-  if (s[0] === "1") return print(zeroPre[n]);
-  let ans = onePre[n];
-  for (let i = 0; i < n; ++i) {
-    ans = min(ans, onePre[i] + (zeroPre[n] - zeroPre[i]));
-  }
-  print(ans);
+
 };
 
 const RED = 0;
