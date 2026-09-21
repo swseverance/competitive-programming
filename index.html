@@ -3,116 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CF Square: cycle-length trick</title>
-    <style>
-      body {
-        max-width: 720px;
-        margin: 40px auto;
-        padding: 0 20px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-        line-height: 1.55;
-        color: #222;
-      }
-      h1 { font-size: 1.6em; margin-bottom: 0.2em; }
-      h2 { font-size: 1.2em; margin-top: 2em; border-bottom: 1px solid #ddd; padding-bottom: 0.2em; }
-      code, pre {
-        font-family: "SF Mono", Menlo, Consolas, monospace;
-        background: #f5f5f5;
-        border-radius: 4px;
-      }
-      code { padding: 2px 5px; }
-      pre { padding: 12px 14px; overflow-x: auto; }
-      table { border-collapse: collapse; margin: 1em 0; }
-      td, th { border: 1px solid #ddd; padding: 6px 12px; text-align: left; }
-      .note { background: #fffbea; border-left: 3px solid #e0c341; padding: 10px 14px; margin: 1em 0; }
-    </style>
+    <title>Document</title>
   </head>
   <body>
-    <h1>Stepping around a cycle: the <code>m / gcd(a, m)</code> trick</h1>
-    <p>Notes from working through Codeforces <em>B. Square</em>, generalized into a
-    reusable pattern.</p>
-
-    <h2>The problem</h2>
-    <p>
-      A square has perimeter <code>4n</code>. John starts at the lower-left corner
-      (position <code>0</code>) and draws a cross every <code>(n + 1)</code> meters,
-      walking clockwise. He stops the moment a cross lands back on position
-      <code>0</code> for the second time. How many crosses total?
-    </p>
-
-    <h2>Step 1 — translate to modular arithmetic</h2>
-    <p>
-      The <code>k</code>-th cross (0-indexed) lands at position
-      <code>k&nbsp;*&nbsp;(n + 1) mod 4n</code>. We want the smallest
-      <code>k &gt; 0</code> for which that's <code>0</code> again:
-    </p>
-    <pre>k * (n + 1) &equiv; 0 (mod 4n)</pre>
-    <p>The answer to the problem is then <code>k + 1</code> (crosses are 1-indexed:
-    the first cross at <code>k=0</code> counts too).</p>
-
-    <h2>Step 2 — the general trick</h2>
-    <p>
-      For a step size <code>a</code> on a cycle of length <code>m</code>, the
-      smallest positive <code>k</code> with <code>k&middot;a &equiv; 0 (mod m)</code>
-      is:
-    </p>
-    <pre>k = m / gcd(a, m)      (equivalently: lcm(a, m) / a)</pre>
-    <p><strong>Why:</strong> let <code>g = gcd(a, m)</code>, and write
-    <code>a = g&middot;a'</code>, <code>m = g&middot;m'</code> where
-    <code>gcd(a', m') = 1</code>. The condition becomes
-    <code>k&middot;g&middot;a' &equiv; 0 (mod g&middot;m')</code>, i.e.
-    <code>k&middot;a' &equiv; 0 (mod m')</code>. Since <code>a'</code> and
-    <code>m'</code> share no factors, <code>m'</code> must divide <code>k</code>
-    outright — so the smallest <code>k</code> is <code>m' = m / g</code>.</p>
-
-    <div class="note">
-      <strong>Bonus fact that comes free:</strong> the set of positions ever visited
-      (<code>0, a, 2a, 3a, ...</code> mod <code>m</code>) is exactly the multiples of
-      <code>g</code>, and there are <code>m/g</code> of them before the sequence
-      repeats. One gcd computation answers both "when do I return to start" and
-      "how many distinct spots get visited."
-    </div>
-
-    <h2>Step 3 — apply it, then simplify further</h2>
-    <p>Plugging in <code>a = n + 1</code>, <code>m = 4n</code>:</p>
-    <pre>k = 4n / gcd(n + 1, 4n)</pre>
-    <p>
-      That gcd simplifies nicely: since <code>4n = 4(n+1) - 4</code>, reducing mod
-      <code>(n+1)</code> gives <code>gcd(n+1, 4n) = gcd(n+1, 4)</code>. So the whole
-      thing collapses to a single gcd with the constant <code>4</code> — which only
-      depends on <code>n mod 4</code>:
-    </p>
-    <table>
-      <tr><th><code>n mod 4</code></th><th><code>gcd(n+1, 4)</code></th><th>answer = <code>4n/gcd + 1</code></th></tr>
-      <tr><td>0</td><td>1</td><td><code>4n + 1</code></td></tr>
-      <tr><td>1</td><td>2</td><td><code>2n + 1</code></td></tr>
-      <tr><td>2</td><td>1</td><td><code>4n + 1</code></td></tr>
-      <tr><td>3</td><td>4</td><td><code>n + 1</code></td></tr>
-    </table>
-    <p>
-      This matches the pattern found by brute force earlier:
-      <code>2n+1, 4n+1, n+1, 4n+1</code> repeating — just derived from the gcd
-      instead of pattern-matched from output. Sanity check against the sample:
-      <code>n=4 &rarr; 17</code>, <code>n=8 &rarr; 33</code>, <code>n=100 &rarr; 401</code>. ✓
-    </p>
-
-    <h2>Where else this pattern shows up</h2>
-    <p>Same shape every time: something steps around a fixed-size cycle by a fixed
-    amount, and you want the first return to start (or the number of distinct spots
-    visited).</p>
-    <ul>
-      <li>Points on a circle/polygon reached by fixed angular jumps (this problem)</li>
-      <li>Gear-teeth alignment: does a marked tooth realign after some number of turns</li>
-      <li>Cyclic array/buffer stride: jumping by fixed step through an array of size
-        <code>m</code> — covers the whole array iff <code>gcd(a, m) == 1</code>,
-        otherwise splits into <code>gcd(a, m)</code> disjoint cycles of length
-        <code>m / gcd(a, m)</code> each (the classic array-rotation trick)</li>
-      <li>Two periodic events with periods <code>p</code> and <code>q</code> next
-        coinciding: <code>lcm(p, q)</code> — the same mechanism with <code>a = 1</code></li>
-    </ul>
-    <p><strong>Takeaway:</strong> stepping by <code>a</code> mod <code>m</code> always
-    decomposes the cycle into <code>gcd(a, m)</code> sub-cycles, each of length
-    <code>m / gcd(a, m)</code>. Whenever a problem is "fixed step around a fixed-size
-    loop, when/how much," reach for this.</p>
+    <script>
+      const solve = (x, y, a, b) => {
+        let ans = 0;
+        if (a % x === 0 && a % y === 0) ++ans;
+        ans += Math.floor((b - a) / (x * y));
+        return ans;
+      };
+      const check = (x, y, a, b) => {
+        let ans = 0;
+        for (let i = a; i <= b; ++i)
+         {
+          if (i % (x * y) === 0)
+            ++ans;
+         }
+        return ans;
+      };
+      const compars = (x, y, a, b) =>
+        console.log(`solve ${solve(x, y, a, b)}, check ${check(x, y, a, b)}`)
+    </script>
   </body>
 </html>

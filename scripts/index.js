@@ -728,16 +728,61 @@ class SumAreaTable {
   }
 }
 
+const nonDecreasing = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+const isBigInt = (n) => typeof n === "bigint";
+
 const getFactors = (n) => {
+  const zero = isBigInt(n) ? 0n : 0;
+  const one = isBigInt(n) ? 1n : 1;
   const factors = [];
-  for (let i = 1; i * i <= n; ++i) {
-    if (n % i === 0) {
+  for (let i = one; i * i <= n; ++i) {
+    if (n % i === zero) {
       factors.push(i);
       if (i !== n / i) factors.push(n / i);
     }
   }
-  return factors.sort((a, b) => a - b);
+  return factors.sort(nonDecreasing);
 };
+
+const gcd = (a, b) => {
+  const zero = isBigInt(a) ? 0n : 0;
+  if (a < zero) a = -a;
+  if (b < zero) b = -b;
+  while (b) {
+    [a, b] = [b, a % b];
+  }
+  return a;
+};
+
+const lcm = (a, b) => (a / gcd(a, b)) * b;
+
+const floor = (a, b) => (isBigInt(a) ? a / b : Math.floor(a / b));
+
+const ceil = (a, b) => (isBigInt(a) ? a / b : Math.ceil(a / b));
+
+const min = (...args) => {
+  let ans = args[0];
+  for (let i = 1; i < args.length; ++i) {
+    if (args[i] < ans) {
+      ans = args[i];
+    }
+  }
+  return ans;
+};
+
+const max = (...args) => {
+  let ans = args[0];
+  for (let i = 1; i < args.length; ++i) {
+    if (args[i] > ans) {
+      ans = args[i];
+    }
+  }
+  return ans;
+};
+
+// integers in the inclusive range [a, b] divisible by x
+const countDivisibleBy = (a, b, x) => floor(b, x) - floor(a - (isBigInt(a) ? 1n : 1), x);
 
 const rl = require("readline").createInterface({
   input: process.stdin,
@@ -752,27 +797,16 @@ const getStr = () => nextLine();
 
 const getNum = () => nextLine().then(Number);
 
+const getInt = () => nextLine().then(BigInt);
+
 const getNums = () => nextLine().then((line) => line.split(/\s+/).map(Number));
 
-const nonDecreasing = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const getInts = () => nextLine().then((line) => line.split(/\s+/).map(BigInt));
 
 const print = (s) => process.stdout.write(`${s}\n`);
 
 const solve = async () => {
-  const [y, k, n] = await getNums();
-  const ans = [];
-  let multiple = k;
-  while (true) {
-    const x = multiple - y;
-    if (x + y > n)
-      break;
-    if (x >= 1)
-      ans.push(x);
-    multiple += k;
-  }
-  if (ans.length === 0)
-    return print(-1);
-  print(ans.join(' '));
+  
 };
 
 (async () => {
