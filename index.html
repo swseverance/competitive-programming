@@ -7,23 +7,13 @@
   </head>
   <body>
     <script>
-      const solve = (x, y, a, b) => {
-        let ans = 0;
-        if (a % x === 0 && a % y === 0) ++ans;
-        ans += Math.floor((b - a) / (x * y));
-        return ans;
+      const calc = i => {
+                const actual = Math.pow(1.000000011, i);
+        const approximate = 1 + (11 * i) / Math.pow(10, 9);
+        const difference = Math.abs(actual - approximate);
+        console.log(i, difference);
       };
-      const check = (x, y, a, b) => {
-        let ans = 0;
-        for (let i = a; i <= b; ++i)
-         {
-          if (i % (x * y) === 0)
-            ++ans;
-         }
-        return ans;
-      };
-      const compars = (x, y, a, b) =>
-        console.log(`solve ${solve(x, y, a, b)}, check ${check(x, y, a, b)}`)
+      calc(1000000);
     </script>
   </body>
 </html>

@@ -8,7 +8,8 @@
     "debug:cpp": "npm run build:cpp && ./scripts/main.out < data/input.txt",
     "build:claude": "g++ -O2 -std=c++17 -Wall -Wshadow -o scripts/main.out scripts/claude.cpp",
     "test:claude": "npm run build:claude && ./scripts/main.out < data/input.txt > data/actual.txt && node scripts/test.js",
-    "debug:claude": "npm run build:claude && ./scripts/main.out < data/input.txt"
+    "debug:claude": "npm run build:claude && ./scripts/main.out < data/input.txt",
+    "gen": "node scripts/gen.js"
   },
   "dependencies": {
     "chalk": "^5.3.0",

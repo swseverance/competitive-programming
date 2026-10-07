@@ -23,13 +23,13 @@ app.get("/code", (req, res) => {
     if (lang === "cpp") {
       let code = fs.readFileSync(path.join(__dirname, "main.cpp"), "utf-8");
       if (singleTest) {
-        code = code.replace("  int numTests = 1;\n  cin >> numTests;", "  int numTests = 1;");
+        code = code.replace("  int t = 1;\n  cin >> t;", "  int t = 1;");
       }
       res.type("text/plain").send(code);
     } else {
       let code = fs.readFileSync(path.join(__dirname, "index.js"), "utf-8");
       if (singleTest) {
-        code = code.replace("const numTests = await getNum();", "const numTests = 1;");
+        code = code.replace("const t = await getNum();", "const t = 1;");
       }
       res.type("text/plain").send(code);
     }

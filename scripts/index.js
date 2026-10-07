@@ -1,5 +1,5 @@
 const solve = async () => {
-
+  
 };
 
 class RedBlackNode {
@@ -705,6 +705,11 @@ const floor = (a, b) => (isBigInt(a) ? a / b : Math.floor(a / b));
 
 const ceil = (a, b) => (isBigInt(a) ? a / b : Math.ceil(a / b));
 
+const abs = (a) => {
+  if (a === -0) return 0;
+  return a < (isBigInt(a) ? 0n : 0) ? -a : a;
+};
+
 const min = (...args) => {
   let ans = args[0];
   for (let i = 1; i < args.length; ++i) {
@@ -728,6 +733,25 @@ const max = (...args) => {
 // integers in the inclusive range [a, b] divisible by x
 const countDivisibleBy = (a, b, x) => floor(b, x) - floor(a - (isBigInt(a) ? 1n : 1), x);
 
+const permutations = function* (a) {
+  const dfs = function* (i) {
+    if (i === a.length) {
+      yield [...a];
+      return;
+    }
+
+    for (let j = i; j < a.length; j++) {
+      [a[i], a[j]] = [a[j], a[i]];
+
+      yield* dfs(i + 1);
+
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+  };
+
+  yield* dfs(0);
+};
+
 const rl = require("readline").createInterface({
   input: process.stdin,
   output: process.stdout
@@ -750,9 +774,9 @@ const getInts = () => nextLine().then((line) => line.split(/\s+/).map(BigInt));
 const print = (s) => process.stdout.write(`${s}\n`);
 
 (async () => {
-  const numTests = await getNum();
+  const t = await getNum();
 
-  for (let i = 0; i < numTests; ++i) await solve();
+  for (let i = 0; i < t; ++i) await solve();
 
   rl.close();
 })();

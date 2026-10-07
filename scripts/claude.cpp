@@ -1,23 +1,36 @@
 #include <bits/stdc++.h>
+
 using namespace std;
 
-int main(){
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
+void solve() {
+  int n;
+  cin >> n;
+  vector<int> a(n);
+  for (int i = 0; i < n; ++i) cin >> a[i];
 
-    int t;
-    cin >> t;
-    while (t--) {
-        int n;
-        cin >> n;
-        vector<long long> a(n);
-        for (auto &x : a) cin >> x;
-        sort(a.begin(), a.end());
-        long long moves = 0;
-        for (int i = 0; i < n; i++) {
-            moves += llabs(a[i] - (long long)(i + 1));
-        }
-        cout << moves << "\n";
+  vector<pair<int, int>> swaps;
+  for (int i = 0; i < n; ++i) {
+    int best = i;
+    for (int j = i + 1; j < n; ++j) {
+      if (a[j] < a[best]) best = j;
     }
-    return 0;
+    if (best != i) {
+      swap(a[i], a[best]);
+      swaps.push_back({i, best});
+    }
+  }
+
+  cout << swaps.size() << "\n";
+  for (auto& [i, j] : swaps) cout << i << " " << j << "\n";
+}
+
+signed main() {
+  ios_base::sync_with_stdio(false);
+  cin.tie(nullptr);
+
+  int t = 1;
+  cin >> t;
+
+  while (t--)
+    solve();
 }
