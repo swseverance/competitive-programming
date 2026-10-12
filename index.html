@@ -7,13 +7,27 @@
   </head>
   <body>
     <script>
-      const calc = i => {
-                const actual = Math.pow(1.000000011, i);
-        const approximate = 1 + (11 * i) / Math.pow(10, 9);
-        const difference = Math.abs(actual - approximate);
-        console.log(i, difference);
+      const calc = (v) => {
+        if (v > 0) return 1;
+        if (v === 0) return 0;
+        else return -1;
       };
-      calc(1000000);
+      const visited = new Set();
+
+      const dfs = (a, b, c, k) => {
+        const key = `${a} ${b} ${c}`;
+        if (visited.has(key))
+          return;
+        visited.add(key);
+        console.log(a, b, c, k, "sum = ", a + b + c);
+        if (!k) return;
+
+        dfs(a, b, c + calc(a - b), k-1);
+        dfs(a, b + calc(a - c), c, k-1);
+        dfs(a + calc(b - c), b, c, k-1);
+      };
+
+      dfs(-3, -1, -2, 4);
     </script>
   </body>
 </html>

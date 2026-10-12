@@ -1,27 +1,44 @@
 #include <bits/stdc++.h>
 
+#define int long long
+
 using namespace std;
 
-void solve() {
-  int n;
-  cin >> n;
-  vector<int> a(n);
-  for (int i = 0; i < n; ++i) cin >> a[i];
+// Max t achievable (best arrangement) using r available ones, so that every
+// window of length k has at least t ones, given string length n (q = n/k, rem = n%k).
 
-  vector<pair<int, int>> swaps;
-  for (int i = 0; i < n; ++i) {
-    int best = i;
-    for (int j = i + 1; j < n; ++j) {
-      if (a[j] < a[best]) best = j;
-    }
-    if (best != i) {
-      swap(a[i], a[best]);
-      swaps.push_back({i, best});
-    }
+static int xStar(int r, int q, int rem, int k) {
+  if (r <= 0) return 0;
+  int thresh = q * (k - rem);
+  int t;
+  if (r <= thresh) t = r / q;
+  else t = (r + (k - rem)) / (q + 1);
+  if (t > k) t = k;
+  return t;
+}
+
+void solve() {
+  int n, k;
+  cin >> n >> k;
+  string s;
+  cin >> s;
+
+  int o = 0;
+  for (char c : s) o += (c == '1');
+
+  int q = n / k, rem = n % k;
+  int mMin = q; // r_min(1)
+
+  bool aliceWins = true;
+  while (o > k) {
+    int r = o - k;
+    if (r < mMin) { aliceWins = false; break; }
+    int t = xStar(r, q, rem, k);
+    if (t <= 0) { aliceWins = false; break; }
+    o -= t;
   }
 
-  cout << swaps.size() << "\n";
-  for (auto& [i, j] : swaps) cout << i << " " << j << "\n";
+  cout << (aliceWins ? "Alice" : "Bob") << "\n";
 }
 
 signed main() {

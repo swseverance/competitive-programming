@@ -1,7 +1,4 @@
-ivan
-roman
-alex
-alina
-maria
-ekaterina
-darya
+0
+2
+3
+3

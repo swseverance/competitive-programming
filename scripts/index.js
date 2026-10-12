@@ -1,5 +1,23 @@
 const solve = async () => {
-  
+  const [n, x] = await getInts();
+  const a = await getInts();
+  a.sort(nonDecreasing);
+  const counts = new OrderedMap();
+  for (let i = 0; i < Number(n); ++i) {
+    counts.set(a[i], (counts.get(a[i]) || 0) + 1);
+  }
+  let ans = 0;
+  for (let i = 0; i < Number(n); ++i) {
+    const have = a[i];
+    const need = x * a[i];
+    const haveCount = counts.get(have) || 0;
+    const needCount = counts.get(need) || 0;
+    const canPair = min(haveCount, needCount);
+    counts.set(need, needCount - canPair);
+    counts.set(have, 0);
+    ans += (haveCount - canPair);
+  }
+  print(ans);
 };
 
 class RedBlackNode {
@@ -672,7 +690,16 @@ class SumAreaTable {
   }
 }
 
-const nonDecreasing = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const nonDecreasing = (a, b) => {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    for (let i = 0; i < a.length; ++i) {
+      const cmp = nonDecreasing(a[i], b[i]);
+      if (cmp !== 0) return cmp;
+    }
+    return 0;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
+};
 
 const isBigInt = (n) => typeof n === "bigint";
 
@@ -730,8 +757,15 @@ const max = (...args) => {
   return ans;
 };
 
-// integers in the inclusive range [a, b] divisible by x
+// integers in range [a, b] divisible by x
 const countDivisibleBy = (a, b, x) => floor(b, x) - floor(a - (isBigInt(a) ? 1n : 1), x);
+
+// sum of integers in range [start, end]
+const sumRange = (start, end) => {
+  const one = isBigInt(start) ? 1n : 1;
+  const two = isBigInt(start) ? 2n : 2;
+  return ((start + end) * (end - start + one)) / two;
+};
 
 const permutations = function* (a) {
   const dfs = function* (i) {
@@ -750,6 +784,40 @@ const permutations = function* (a) {
   };
 
   yield* dfs(0);
+};
+
+// returns a.length if condition cannot be met
+const leftMost = (a, fn) => {
+  let index = a.length;
+
+  for (let left = 0, right = a.length - 1; left <= right; ) {
+    const mid = left + floor(right - left, 2);
+    if (fn(a[mid])) {
+      index = mid;
+      right = mid - 1;
+    } else {
+      left = mid + 1;
+    }
+  }
+
+  return index;
+};
+
+// returns -1 if condition cannot be met
+const rightMost = (a, fn) => {
+  let index = -1;
+
+  for (let left = 0, right = a.length - 1; left <= right; ) {
+    const mid = left + floor(right - left, 2);
+    if (fn(a[mid])) {
+      index = mid;
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+
+  return index;
 };
 
 const rl = require("readline").createInterface({
