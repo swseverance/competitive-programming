@@ -1,21 +1,9 @@
 const solve = async () => {
-  const [n, x] = await getInts();
-  const a = await getInts();
-  a.sort(nonDecreasing);
-  const counts = new OrderedMap();
-  for (let i = 0; i < Number(n); ++i) {
-    counts.set(a[i], (counts.get(a[i]) || 0) + 1);
-  }
+  const n = await getNum();
+  const a = await getNums();
   let ans = 0;
-  for (let i = 0; i < Number(n); ++i) {
-    const have = a[i];
-    const need = x * a[i];
-    const haveCount = counts.get(have) || 0;
-    const needCount = counts.get(need) || 0;
-    const canPair = min(haveCount, needCount);
-    counts.set(need, needCount - canPair);
-    counts.set(have, 0);
-    ans += (haveCount - canPair);
+  for (let i = 0; i < n; ++i) {
+    ans += (i % 2 === 0 ? a[i] : 0);
   }
   print(ans);
 };

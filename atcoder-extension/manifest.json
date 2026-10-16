@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "My AtCoder Helper",
+  "version": "1.0",
+  "description": "Runs custom code only for me on a specific website.",
+  "content_scripts": [
+    {
+      "matches": ["https://atcoder.jp/*"],
+      "js": ["content.js"]
+    }
+  ],
+  "permissions": ["scripting"],
+  "host_permissions": ["http://localhost:27121/*", "https://atcoder.jp/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

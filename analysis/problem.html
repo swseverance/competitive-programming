@@ -1,7 +1,74 @@
-<div><div>D. Binary String Battle</div><div><div>time limit per test</div>2 seconds</div><div><div>memory limit per test</div>256 megabytes</div><div><div>input</div>standard input</div><div><div>output</div>standard output</div></div><div><p>Alice and Bob are given a binary string $s$ of length $n$, and an integer $k$ ($1\leq k  \lt  n$).</p><p>Alice wins if she is able to transform all characters of $s$ into zeroes. If Alice is unable to win in a finite number of moves, then Bob wins.</p><p>Alice and Bob take turns, with Alice going first. </p><ul> <li> On Alice's turn, she may choose any <span>subsequence</span>$^{\text{∗}}$ of length $k$ in $s$, then set all characters in that subsequence to zero. </li><li> On Bob's turn, he may choose any <span>substring</span>$^{\text{†}}$ of length $k$ in $s$, then set all characters in that substring to one. </li></ul><p>Note that Alice wins if the string consists of all zeros at any point during the game, including in between Alice's and Bob's turns.</p><p>Determine who wins with optimal play.</p><div><p>$^{\text{∗}}$A <span>subsequence</span> of a string $s$ is a set of characters in $s$. Note that these characters do not have to be adjacent.</p><p>$^{\text{†}}$A <span>substring</span> of a string $s$ is a contiguous group of characters in $s$. Note that these characters must be adjacent.</p></div></div><div><div>Input</div><p>The first line contains an integer $t$ ($1 \leq t \leq 10^4$) &nbsp;— the number of test cases.</p><p>The first line of each test case contains two integers $n$ and $k$ ($2\leq n \leq 2\cdot 10^5$, $1\leq k  \lt  n$).</p><p>The second line of each test case contains a binary string $s$ of length $n$.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2\cdot 10^5$.</p></div><div><div>Output</div><p>For each test case, output on a single line "<span>Alice</span>" if Alice wins with optimal play, and "<span>Bob</span>" if Bob wins with optimal play.</p><p>You can output the answer in any case (upper or lower). For example, the strings "<span>aLiCe</span>", "<span>alice</span>", "<span>ALICE</span>", and "<span>alICE</span>" will be recognized as "<span>Alice</span>".</p></div><div><div>Example</div><div><div><div>Input<div>Copy</div></div><pre><div>6</div><div>5 2</div><div>11011</div><div>7 4</div><div>1011011</div><div>6 1</div><div>010000</div><div>4 1</div><div>1111</div><div>8 3</div><div>10110110</div><div>6 4</div><div>111111</div></pre></div><div><div>Output<div>Copy</div></div><pre>Bob
-Alice
-Alice
-Bob
-Bob
-Alice
-</pre></div></div></div><div><div>Note</div><p>In the third sample, Alice can choose the subsequence consisting of $s_2$, turning $s$ into $000000$. Then she wins immediately.</p><p>In the fourth sample, it can be shown that there is no way for Alice to guarantee that she can turn $s$ into $0000$ within a finite number of moves.</p></div>
+
+<p>Score : <var><span>$100$</span></var> points</p>
+
+<div>
+<section>
+<h3>Problem Statement</h3><p>You are given an integer sequence of length <var><span>$N$</span></var>: <var><span>$A=(A_1,A_2,\dots,A_N)$</span></var>.<br>
+Find the sum of the odd-indexed terms of <var><span>$A$</span></var>.<br>
+More formally, find the sum of <var><span>$A_i$</span></var> over all odd <var><span>$i$</span></var> satisfying <var><span>$1 \le i \le N$</span></var>.</p>
+</section>
+</div>
+
+<div>
+<section>
+<h3>Constraints</h3><ul>
+<li>All input values are integers.</li>
+<li><var><span>$1 \le N \le 100$</span></var></li>
+<li><var><span>$1 \le A_i \le 100$</span></var></li>
+</ul>
+</section>
+</div>
+
+<hr>
+<div>
+<div>
+<section>
+<h3>Input</h3><p>The input is given from Standard Input in the following format:</p>
+<pre><var><span>$N$</span></var>
+<var><span>$A_1$</span></var> <var><span>$A_2$</span></var> <var><span>$\dots$</span></var> <var><span>$A_N$</span></var>
+</pre>
+</section>
+</div>
+
+<div>
+<section>
+<h3>Output</h3><p>Output the answer.</p>
+</section>
+</div>
+</div>
+
+<hr>
+<div>
+<section>
+<h3>Sample Input 1<span>Copy</span></h3><div><span>Copy</span></div><pre>3
+5
+3 1 4 1 5
+6
+2 7 1 8 2 8
+9
+100 40 30 50 20 90 100 80 60
+</pre>
+</section>
+</div>
+
+<div>
+<section>
+<h3>Sample Output 1<span>Copy</span></h3><div><span>Copy</span></div><pre>12
+5
+310
+</pre>
+<p>In this input, <var><span>$A=(3,1,4,1,5)$</span></var>, and the terms to be summed are <var><span>$A_1,A_3,A_5$</span></var>.<br>
+Output their sum, that is, <var><span>$3+4+5=12$</span></var>.</p>
+</section>
+</div>
+
+<hr>
+
+
+
+
+<hr>
+
+
+
+
