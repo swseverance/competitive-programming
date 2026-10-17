@@ -1,11 +1,5 @@
 const solve = async () => {
-  const n = await getNum();
-  const a = await getNums();
-  let ans = 0;
-  for (let i = 0; i < n; ++i) {
-    ans += (i % 2 === 0 ? a[i] : 0);
-  }
-  print(ans);
+  
 };
 
 class RedBlackNode {
