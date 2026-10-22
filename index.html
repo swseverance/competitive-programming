@@ -3,15 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Subarray Sum Tutorial</title>
+    <title>Prefix Array Cheatsheet</title>
     <style>
       :root {
         --bg: #ffffff;
-        --panel: #f6f7f9;
         --text: #1a1d23;
-        --muted: #5b6270;
-        --accent: #0369a1;
-        --accent2: #b91c1c;
         --code-bg: #f2f3f5;
         --border: #d7dae0;
       }
@@ -28,33 +24,6 @@
         margin: 0 auto;
         padding: 48px 24px 96px;
       }
-      h1 {
-        font-size: 2rem;
-        margin-bottom: 0.25em;
-      }
-      h2 {
-        font-size: 1.4rem;
-        margin-top: 3em;
-        padding-top: 0.5em;
-        border-top: 1px solid var(--border);
-        color: var(--accent);
-      }
-      h3 {
-        font-size: 1.1rem;
-        margin-top: 2em;
-        color: var(--text);
-      }
-      p.subtitle {
-        color: var(--muted);
-        margin-top: 0;
-      }
-      .panel {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 20px 24px;
-        margin: 1.25em 0;
-      }
       pre {
         background: var(--code-bg);
         border: 1px solid var(--border);
@@ -62,49 +31,13 @@
         padding: 16px;
         overflow-x: auto;
         font-size: 0.9rem;
+        margin: 0;
       }
       code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       }
-      p code, li code {
-        background: var(--code-bg);
-        padding: 0.15em 0.4em;
-        border-radius: 4px;
-        font-size: 0.9em;
-      }
-      .tag {
-        display: inline-block;
-        font-size: 0.75rem;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--accent);
-        border: 1px solid var(--accent);
-        border-radius: 999px;
-        padding: 2px 10px;
-        margin-bottom: 1em;
-      }
-      .complexity {
-        display: inline-block;
-        background: #eceef2;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 2px 10px;
-        font-size: 0.85rem;
-        margin-right: 8px;
-      }
-      .insight {
-        border-left: 3px solid var(--accent2);
-        padding-left: 16px;
-        margin: 1.5em 0;
-        color: var(--text);
-      }
-      .insight strong {
-        color: var(--accent2);
-      }
       table {
         border-collapse: collapse;
-        width: 100%;
-        margin: 1em 0;
       }
       th, td {
         border: 1px solid var(--border);
@@ -113,229 +46,52 @@
         font-size: 0.9rem;
       }
       th {
-        background: var(--panel);
-      }
-      a { color: var(--accent); }
-      @media print {
-        main { padding: 0 8px; max-width: none; }
-        h2 { break-after: avoid-page; }
-        pre, .panel, table { break-inside: avoid; }
+        background: var(--code-bg);
       }
     </style>
   </head>
   <body>
     <main>
-      <span class="tag">Prefix Sums &amp; Hashing</span>
-      <h1>Subarray Sum Problems</h1>
-      <p class="subtitle">Two classic patterns built on the same idea: prefix sums plus a hash map.</p>
+      <p>Problem: you need to repeatedly add (or subtract) a value across a whole range
+      <code>[l, r]</code>, many times, and only read the final array out at the end. Doing each
+      update in O(range) is too slow — instead, record just the two endpoints in a difference
+      array <code>diff</code> (length <code>n</code>, same as <code>a</code>): bump at
+      <code>l</code>, undo at <code>r + 1</code>.</p>
 
-      <h2>1. Subarray with a given sum <code>S</code></h2>
+      <pre><code>const n = 8;
+const diff = new Array(n).fill(0);
 
-      <p>
-        Given an array <code>arr</code> and a target <code>S</code>, find (or count) subarrays
-        whose elements sum to exactly <code>S</code>.
-      </p>
+const addRange = (l, r, val) => {
+  diff[l] += val;
+  if (r + 1 &lt; n) diff[r + 1] -= val;
+};
 
-      <h3>The core idea: prefix sums</h3>
-      <p>
-        Define <code>prefix[i] = arr[0] + arr[1] + ... + arr[i-1]</code> (the sum of the first
-        <code>i</code> elements, with <code>prefix[0] = 0</code>). Then the sum of any subarray
-        <code>arr[i..j-1]</code> is just:
-      </p>
-      <div class="panel">
-        <code>sum(i, j) = prefix[j] - prefix[i]</code>
-      </div>
-      <p>
-        We want <code>prefix[j] - prefix[i] = S</code>, i.e. <code>prefix[i] = prefix[j] - S</code>.
-        So as we scan <code>j</code> from left to right, we just need to know: <em>have I seen a
-        prefix sum equal to <code>prefix[j] - S</code> before?</em> A hash map from prefix-sum
-        value &rarr; count (or earliest index) answers that in O(1).
-      </p>
+addRange(1, 4, 3);
+addRange(3, 6, -2);
+addRange(0, 7, 1);</code></pre>
 
-      <div class="insight">
-        <strong>Why this works even with negative numbers:</strong> a sliding window only works
-        when all elements are non-negative (so the window sum changes monotonically as you move
-        either pointer). Prefix sums + hash map don't care about sign — they turn the problem into
-        "has this value appeared before," which is cheap regardless of what the numbers are.
-      </div>
-
-      <h3>Counting subarrays with sum = S</h3>
-      <pre><code>function countSubarraysWithSum(arr, S) {
-  const seen = new Map();
-  seen.set(0, 1); // empty prefix, sum 0, seen once
-  let prefix = 0;
-  let count = 0;
-
-  for (const x of arr) {
-    prefix += x;
-    const need = prefix - S;
-    count += seen.get(need) ?? 0;
-    seen.set(prefix, (seen.get(prefix) ?? 0) + 1);
-  }
-  return count;
-}
-
-countSubarraysWithSum([1, 2, 3, -2, 5], 5); // => 2 ([2,3] and [5])</code></pre>
-
-      <p>
-        <span class="complexity">Time: O(n)</span>
-        <span class="complexity">Space: O(n)</span>
-      </p>
-
-      <h3>Worked trace</h3>
-      <p>For <code>arr = [1, 2, 3, -2, 5]</code>, <code>S = 5</code>:</p>
       <table>
-        <tr><th>i</th><th>arr[i]</th><th>prefix</th><th>need = prefix - S</th><th>in map?</th></tr>
-        <tr><td>0</td><td>1</td><td>1</td><td>-4</td><td>no</td></tr>
-        <tr><td>1</td><td>2</td><td>3</td><td>-2</td><td>no</td></tr>
-        <tr><td>2</td><td>3</td><td>6</td><td>1</td><td>yes (prefix=1) &rarr; subarray [1..2] = [2,3]</td></tr>
-        <tr><td>3</td><td>-2</td><td>4</td><td>-1</td><td>no</td></tr>
-        <tr><td>4</td><td>5</td><td>9</td><td>4</td><td>yes (prefix=4) &rarr; subarray [4..4] = [5]</td></tr>
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+        <tr><td>diff[i]</td><td>1</td><td>3</td><td>0</td><td>-2</td><td>0</td><td>-3</td><td>0</td><td>2</td></tr>
       </table>
-      <p style="color: var(--muted); font-size: 0.9rem;">
-        Total count = 2, matching <code>[2,3]</code> (found at <code>i=2</code>) and <code>[5]</code>
-        (found at <code>i=4</code>). The <code>{0: 1}</code> sentinel exists to catch the case
-        where a <em>prefix itself</em> equals <code>S</code> (a match starting at index 0) — it
-        just doesn't fire in this particular example.
-      </p>
 
-      <h3>If the array is all non-negative: sliding window alternative</h3>
-      <p>
-        When every element is <code>&ge; 0</code>, you don't need the hash map at all — a two
-        pointer window works, because expanding the window only increases the sum and shrinking it
-        only decreases it (monotonic).
-      </p>
-      <pre><code>function hasSubarrayWithSumNonNegative(arr, S) {
-  let left = 0, sum = 0;
+      <p>Each update is O(1) no matter how wide the range is. To get the actual values back out,
+      take the prefix sum of <code>diff</code> once at the end.</p>
 
-  for (let right = 0; right &lt; arr.length; right++) {
-    sum += arr[right];
-    while (sum &gt; S &amp;&amp; left &lt;= right) {
-      sum -= arr[left];
-      left++;
-    }
-    if (sum === S) return true;
-  }
-  return false;
+      <pre><code>const a = new Array(n).fill(0);
+a[0] = diff[0];
+for (let i = 1; i &lt; n; i++) {
+  a[i] = a[i - 1] + diff[i];
 }</code></pre>
-      <p>
-        <span class="complexity">Time: O(n)</span>
-        <span class="complexity">Space: O(1)</span>
-        — strictly better than the hash-map version, but <strong>only valid when negatives are
-        impossible</strong>.
-      </p>
 
-      <h2>2. Subarray whose sum is divisible by <code>k</code></h2>
-
-      <p>
-        Given <code>arr</code> and integer <code>k</code>, find/count subarrays
-        <code>arr[i..j-1]</code> such that <code>sum(i, j) % k === 0</code>.
-      </p>
-
-      <h3>Same prefix-sum trick, different question</h3>
-      <p>
-        Again <code>sum(i, j) = prefix[j] - prefix[i]</code>. We want this divisible by
-        <code>k</code>:
-      </p>
-      <div class="panel">
-        <code>(prefix[j] - prefix[i]) % k === 0</code><br />
-        <code>&harr; prefix[j] % k === prefix[i] % k</code>
-      </div>
-      <p>
-        So instead of tracking exact prefix sums, we track prefix sums <strong>modulo
-        <code>k</code></strong>. Any two indices whose prefix sums share the same remainder mod
-        <code>k</code> bracket a subarray divisible by <code>k</code>.
-      </p>
-
-      <div class="insight">
-        <strong>The structural shift:</strong> problem 1 asks "has this exact value occurred?"
-        Problem 2 asks "has this remainder class occurred?" Same hash-map skeleton, but the key
-        changes from a raw running sum to a running sum mod <code>k</code> — which also bounds the
-        map to at most <code>k</code> distinct keys instead of up to <code>n</code>.
-      </div>
-
-      <h3>Counting subarrays divisible by k</h3>
-      <pre><code>function countSubarraysDivByK(arr, k) {
-  const seen = new Map();
-  seen.set(0, 1); // empty prefix, remainder 0
-  let prefix = 0;
-  let count = 0;
-
-  for (const x of arr) {
-    prefix += x;
-    // JS % can return negative remainders for negative prefix sums,
-    // so normalize into [0, k)
-    const rem = ((prefix % k) + k) % k;
-    count += seen.get(rem) ?? 0;
-    seen.set(rem, (seen.get(rem) ?? 0) + 1);
-  }
-  return count;
-}
-
-countSubarraysDivByK([4, 5, 0, -2, -3, 1], 5); // => 7</code></pre>
-
-      <p>
-        <span class="complexity">Time: O(n)</span>
-        <span class="complexity">Space: O(min(n, k))</span>
-      </p>
-
-      <h3>Why the modulo normalization matters</h3>
-      <p>
-        In JavaScript (and C++, Java), <code>%</code> is a <em>remainder</em> operator, not a true
-        mathematical modulo — <code>-3 % 5 === -3</code>, not <code>2</code>. Since prefix sums can
-        go negative, always normalize with <code>((x % k) + k) % k</code> before using the value as
-        a bucket key, or two prefixes that are really in the same remainder class (e.g.
-        <code>-3</code> and <code>2</code> mod 5) will land in different map entries and you'll
-        undercount.
-      </p>
-
-      <h3>Just checking existence (does <em>any</em> subarray divide evenly)?</h3>
-      <pre><code>function hasSubarrayDivByK(arr, k) {
-  const seenRemainders = new Set([0]);
-  let prefix = 0;
-
-  for (const x of arr) {
-    prefix += x;
-    const rem = ((prefix % k) + k) % k;
-    if (seenRemainders.has(rem)) return true;
-    seenRemainders.add(rem);
-  }
-  return false;
-}</code></pre>
-      <p style="color: var(--muted); font-size: 0.9rem;">
-        Pigeonhole bonus: if <code>arr.length &ge; k</code>, this is guaranteed to return
-        <code>true</code>, since there are only <code>k</code> possible remainders for
-        <code>n + 1 &gt; k</code> prefix values (including the sentinel), so two must collide.
-      </p>
-
-      <h2>Side-by-side summary</h2>
       <table>
-        <tr>
-          <th></th>
-          <th>Sum equals S</th>
-          <th>Sum divisible by k</th>
-        </tr>
-        <tr>
-          <td>Map key</td>
-          <td><code>prefix</code> (exact value)</td>
-          <td><code>prefix % k</code> (remainder class)</td>
-        </tr>
-        <tr>
-          <td>Lookup target</td>
-          <td><code>prefix - S</code></td>
-          <td><code>prefix % k</code> itself (match any equal remainder)</td>
-        </tr>
-        <tr>
-          <td>Map size bound</td>
-          <td>O(n)</td>
-          <td>O(k)</td>
-        </tr>
-        <tr>
-          <td>Negative-number gotcha</td>
-          <td>none — exact values compare fine</td>
-          <td>must normalize <code>%</code> into <code>[0, k)</code></td>
-        </tr>
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+        <tr><td>diff[i]</td><td>1</td><td>3</td><td>0</td><td>-2</td><td>0</td><td>-3</td><td>0</td><td>2</td></tr>
+        <tr><td>a[i]</td><td>1</td><td>4</td><td>4</td><td>2</td><td>2</td><td>-1</td><td>-1</td><td>1</td></tr>
       </table>
+
+      <p>Check: index 3 is covered by <code>addRange(1,4,3)</code>, <code>addRange(3,6,-2)</code>,
+      and <code>addRange(0,7,1)</code>, so <code>a[3] = 3 - 2 + 1 = 2</code> — matches.</p>
     </main>
   </body>
 </html>

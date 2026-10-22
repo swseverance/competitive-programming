@@ -1,5 +1,22 @@
 const solve = async () => {
-  
+  const n = await getNum();
+  const s = await getStr();
+  const pre = new Array(n).fill(0);
+  pre[-1] = 0;
+  for (let i = 0; i < n; ++i) {
+    pre[i] = (i === 0 ? 0 : pre[i - 1]) + (s[i] === "x" ? 1 : 0);
+  }
+  for (let i = 0; i < n; ++i) {
+    const numBags = i + 1;
+    const numX = pre[i];
+    const numO = numBags - numX;
+    if (numO === 0) {
+      print(numBags);
+    } else {
+      const j = leftMost(pre, i + 1, n - 1, (count) => count >= i + 1);
+      print(j === null ? n : j + 1);
+    }
+  }
 };
 
 class RedBlackNode {
@@ -683,6 +700,17 @@ const nonDecreasing = (a, b) => {
   return a < b ? -1 : a > b ? 1 : 0;
 };
 
+const nonIncreasing = (a, b) => {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    for (let i = 0; i < a.length; ++i) {
+      const cmp = nonIncreasing(a[i], b[i]);
+      if (cmp !== 0) return cmp;
+    }
+    return 0;
+  }
+  return a < b ? 1 : a > b ? -1 : 0;
+};
+
 const isBigInt = (n) => typeof n === "bigint";
 
 const getFactors = (n) => {
@@ -696,6 +724,36 @@ const getFactors = (n) => {
     }
   }
   return factors.sort(nonDecreasing);
+};
+
+const isPrime = (n) => {
+  const zero = isBigInt(n) ? 0n : 0;
+  const two = isBigInt(n) ? 2n : 2;
+  const three = isBigInt(n) ? 3n : 3;
+
+  if (n < two) return false;
+  if (n === two) return true;
+  if (n % two === zero) return false;
+
+  for (let i = three; i * i <= n; i += two) {
+    if (n % i === zero) return false;
+  }
+  return true;
+};
+
+// primes up to and including n
+const primesUpTo = (n) => {
+  const limit = isBigInt(n) ? Number(n) : n;
+  const isComposite = new Uint8Array(limit + 1);
+  const primes = [];
+
+  for (let i = 2; i <= limit; ++i) {
+    if (isComposite[i]) continue;
+    primes.push(i);
+    for (let j = i * i; j <= limit; j += i) isComposite[j] = 1;
+  }
+
+  return isBigInt(n) ? primes.map(BigInt) : primes;
 };
 
 const gcd = (a, b) => {
@@ -768,11 +826,12 @@ const permutations = function* (a) {
   yield* dfs(0);
 };
 
-// returns a.length if condition cannot be met
-const leftMost = (a, fn) => {
-  let index = a.length;
+// returns null if condition cannot be met
+// fn should use >= or <= not ===
+const leftMost = (a, left, right, fn) => {
+  let index = null;
 
-  for (let left = 0, right = a.length - 1; left <= right; ) {
+  for (; left <= right; ) {
     const mid = left + floor(right - left, 2);
     if (fn(a[mid])) {
       index = mid;
@@ -785,11 +844,12 @@ const leftMost = (a, fn) => {
   return index;
 };
 
-// returns -1 if condition cannot be met
-const rightMost = (a, fn) => {
-  let index = -1;
+// returns null if condition cannot be met
+// fn should use >= or <= not ===
+const rightMost = (a, left, right, fn) => {
+  let index = null;
 
-  for (let left = 0, right = a.length - 1; left <= right; ) {
+  for (; left <= right; ) {
     const mid = left + floor(right - left, 2);
     if (fn(a[mid])) {
       index = mid;
@@ -826,7 +886,7 @@ const print = (s) => process.stdout.write(`${s}\n`);
 (async () => {
   const t = await getNum();
 
-  for (let i = 0; i < t; ++i) await solve();
+  for (let i = 1; i <= t; ++i) await solve();
 
   rl.close();
 })();

@@ -1,37 +1,47 @@
 #include <bits/stdc++.h>
 
-#define int long long
-
 using namespace std;
 
 void solve() {
-  int b, d, s;
-  cin >> b >> d >> s;
-  int meals[3] = {b, d, s};
+  int n;
+  cin >> n;
+  string s;
+  cin >> s;
 
-  int best = LLONG_MAX;
-  for (int a = 0; a < 3; ++a) {
-    for (int t = 0; t < 3; ++t) {
-      int padded[3] = {meals[0], meals[1], meals[2]};
-      for (int k = 0; k < a; ++k) padded[k] += 1;
-      for (int k = t + 1; k < 3; ++k) padded[k] += 1;
+  vector<int> prefixO(n + 1, 0);
+  for (int i = 1; i <= n; ++i) prefixO[i] = prefixO[i - 1] + (s[i - 1] == 'o');
 
-      int mx = max({padded[0], padded[1], padded[2]});
-      int sum = padded[0] + padded[1] + padded[2];
-      best = min(best, 3 * mx - sum);
+  vector<int> xPos;
+  for (int i = 0; i < n; ++i) if (s[i] == 'x') xPos.push_back(i);
+  int m = xPos.size();
+
+  vector<int> ans(n + 1);
+  int j = 0;
+  for (int k = 1; k <= n; ++k) {
+    while (j < m && xPos[j] < k) ++j;
+
+    int h0 = prefixO[k];
+    int extra;
+    if (h0 == 0) {
+      extra = 0;
+    } else {
+      long long idx = (long long)j + h0 - 1;
+      if (idx < m) extra = xPos[idx] - k + 1;
+      else extra = n - k;
     }
+
+    ans[k] = k + extra;
   }
 
-  cout << best << '\n';
+  for (int k = 1; k <= n; ++k) cout << ans[k] << '\n';
 }
 
-signed main() {
+int main() {
   ios_base::sync_with_stdio(false);
   cin.tie(nullptr);
 
   int t = 1;
   cin >> t;
 
-  while (t--)
-    solve();
+  while (t--) solve();
 }

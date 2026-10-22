@@ -1,1 +1,91 @@
-<div><div>C. Sanatorium</div><div><div>time limit per test</div>1 second</div><div><div>memory limit per test</div>256 megabytes</div><div><div>input</div>standard input</div><div><div>output</div>standard output</div></div><div><p>Vasiliy spent his vacation in a sanatorium, came back and found that he completely forgot details of his vacation! </p><p>Every day there was a breakfast, a dinner and a supper in a dining room of the sanatorium (of course, in this order). The only thing that Vasiliy has now is a card from the dining room contaning notes how many times he had a breakfast, a dinner and a supper (thus, the card contains three integers). Vasiliy could sometimes have missed some meal, for example, he could have had a breakfast and a supper, but a dinner, or, probably, at some days he haven't been at the dining room at all.</p><p>Vasiliy doesn't remember what was the time of the day when he arrived to sanatorium (before breakfast, before dinner, before supper or after supper), and the time when he left it (before breakfast, before dinner, before supper or after supper). So he considers any of these options. After Vasiliy arrived to the sanatorium, he was there all the time until he left. Please note, that it's possible that Vasiliy left the sanatorium on the same day he arrived.</p><p>According to the notes in the card, help Vasiliy determine the minimum number of meals in the dining room that he could have missed. We shouldn't count as missed meals on the arrival day before Vasiliy's arrival and meals on the departure day after he left.</p></div><div><div>Input</div><p>The only line contains three integers <span><i>b</i></span>, <span><i>d</i></span> and <span><i>s</i></span> (<span>0 ≤ <i>b</i>, <i>d</i>, <i>s</i> ≤ 10<sup>18</sup>,  <i>b</i> + <i>d</i> + <i>s</i> ≥ 1</span>)&nbsp;— the number of breakfasts, dinners and suppers which Vasiliy had during his vacation in the sanatorium. </p></div><div><div>Output</div><p>Print single integer&nbsp;— the minimum possible number of meals which Vasiliy could have missed during his vacation. </p></div><div><div>Examples</div><div><div><div>Input<div>Copy</div></div><pre>4<br>3 2 1<br>1 0 0<br>1 1 1<br>1000000000000000000 0 1000000000000000000</pre></div><div><div>Output<div>Copy</div></div><pre>1<br>0<br>0<br>999999999999999999</pre></div><br><br><br><br><br></div></div><div><div>Note</div><p>In the first sample, Vasiliy could have missed one supper, for example, in case he have arrived before breakfast, have been in the sanatorium for two days (including the day of arrival) and then have left after breakfast on the third day. </p><p>In the second sample, Vasiliy could have arrived before breakfast, have had it, and immediately have left the sanatorium, not missing any meal.</p><p>In the third sample, Vasiliy could have been in the sanatorium for one day, not missing any meal. </p></div>
+
+<p>Score : <var><span>$300$</span></var> points</p>
+
+<div>
+<section>
+<h3>Problem Statement</h3><p>You are given a string <var><span>$S$</span></var> of length <var><span>$N$</span></var> consisting of <code>o</code> and <code>x</code>.<br>
+<var><span>$N$</span></var> bags are arranged in a row, and each bag contains one sweet.<br>
+On the <var><span>$i$</span></var>-th bag, "hit" is written if the <var><span>$i$</span></var>-th character of <var><span>$S$</span></var> is <code>o</code>, and "miss" is written if it is <code>x</code>.<br>
+For each <var><span>$k=1,2,\dots,N$</span></var>, solve the following problem.</p>
+<blockquote>
+<p>Takahashi receives the first <var><span>$k$</span></var> bags from the front of the row, eats the sweets inside them, and keeps the bags.<br>
+Then, he repeats the following action as many times as possible.
+</p><ul>
+<li> He discards one bag marked "hit" that he is holding, receives the bag at the front of the row, eats the sweet inside it, and keeps that bag. This action can only be performed when there is still a bag remaining in the row and he is holding a bag marked "hit".
+ </li></ul> 
+Find the number of sweets he can eat.<br>
+Note that when he receives a bag, that bag is removed from the row.<p></p>
+</blockquote>
+</section>
+</div>
+
+<div>
+<section>
+<h3>Constraints</h3><ul>
+<li><var><span>$1 \leq N \leq 8 \times 10^5$</span></var></li>
+<li><var><span>$N$</span></var> is an integer.</li>
+<li><var><span>$S$</span></var> is a string of length <var><span>$N$</span></var> consisting of <code>o</code> and <code>x</code>.</li>
+</ul>
+</section>
+</div>
+
+<hr>
+<div>
+<div>
+<section>
+<h3>Input</h3><p>The input is given from Standard Input in the following format:</p>
+<pre><var><span>$N$</span></var>  
+<var><span>$S$</span></var>  
+</pre>
+</section>
+</div>
+
+<div>
+<section>
+<h3>Output</h3><p>Output a total of <var><span>$N$</span></var> lines.<br>
+The <var><span>$l$</span></var>-th line should contain the answer for <var><span>$k=l$</span></var>.</p>
+</section>
+</div>
+</div>
+
+<hr>
+<div>
+<section>
+<h3>Sample Input 1<span>Copy</span></h3><div><span>Copy</span></div><pre>3
+5
+oxoxo
+3
+ooo
+1
+x
+</pre>
+</section>
+</div>
+
+<div>
+<section>
+<h3>Sample Output 1<span>Copy</span></h3><div><span>Copy</span></div><pre>2
+4
+5
+5
+5
+3
+3
+3
+1
+</pre>
+<p>For <var><span>$k=1$</span></var>, the bag he receives is marked "hit".
+He discards it, and the bag he then receives is marked "miss", so he cannot perform any further actions.</p>
+</section>
+</div>
+
+<hr>
+
+
+
+
+<hr>
+
+
+
+
