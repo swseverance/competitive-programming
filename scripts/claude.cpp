@@ -2,38 +2,37 @@
 
 using namespace std;
 
+bool feasible(long long Dl, long long Dr, long long L) {
+  return min(2 * Dl + Dr, Dl + 2 * Dr) <= L;
+}
+
 void solve() {
-  int n;
-  cin >> n;
-  string s;
-  cin >> s;
+  int n, s;
+  long long L;
+  cin >> n >> s >> L;
+  --s;
 
-  vector<int> prefixO(n + 1, 0);
-  for (int i = 1; i <= n; ++i) prefixO[i] = prefixO[i - 1] + (s[i - 1] == 'o');
+  vector<long long> a(n - 1);
+  for (int i = 0; i < n - 1; ++i) cin >> a[i];
 
-  vector<int> xPos;
-  for (int i = 0; i < n; ++i) if (s[i] == 'x') xPos.push_back(i);
-  int m = xPos.size();
+  vector<long long> pre(n - 1);
+  pre[0] = a[0];
+  for (int i = 1; i < n - 1; ++i) pre[i] = pre[i - 1] + a[i];
 
-  vector<int> ans(n + 1);
-  int j = 0;
-  for (int k = 1; k <= n; ++k) {
-    while (j < m && xPos[j] < k) ++j;
+  auto pos = [&](int town) { return town == 0 ? 0LL : pre[town - 1]; };
 
-    int h0 = prefixO[k];
-    int extra;
-    if (h0 == 0) {
-      extra = 0;
-    } else {
-      long long idx = (long long)j + h0 - 1;
-      if (idx < m) extra = xPos[idx] - k + 1;
-      else extra = n - k;
-    }
+  long long cs = pos(s);
+  int r = n - 1;
+  int best = 1;
 
-    ans[k] = k + extra;
+  for (int l = s; l >= 0; --l) {
+    long long Dl = cs - pos(l);
+    if (Dl > L) break;
+    while (r > s && !feasible(Dl, pos(r) - cs, L)) --r;
+    best = max(best, r - l + 1);
   }
 
-  for (int k = 1; k <= n; ++k) cout << ans[k] << '\n';
+  // cout << best << '\n';
 }
 
 int main() {

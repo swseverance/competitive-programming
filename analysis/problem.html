@@ -3,28 +3,20 @@
 
 <div>
 <section>
-<h3>Problem Statement</h3><p>You are given a string <var><span>$S$</span></var> of length <var><span>$N$</span></var> consisting of <code>o</code> and <code>x</code>.<br>
-<var><span>$N$</span></var> bags are arranged in a row, and each bag contains one sweet.<br>
-On the <var><span>$i$</span></var>-th bag, "hit" is written if the <var><span>$i$</span></var>-th character of <var><span>$S$</span></var> is <code>o</code>, and "miss" is written if it is <code>x</code>.<br>
-For each <var><span>$k=1,2,\dots,N$</span></var>, solve the following problem.</p>
-<blockquote>
-<p>Takahashi receives the first <var><span>$k$</span></var> bags from the front of the row, eats the sweets inside them, and keeps the bags.<br>
-Then, he repeats the following action as many times as possible.
-</p><ul>
-<li> He discards one bag marked "hit" that he is holding, receives the bag at the front of the row, eats the sweet inside it, and keeps that bag. This action can only be performed when there is still a bag remaining in the row and he is holding a bag marked "hit".
- </li></ul> 
-Find the number of sweets he can eat.<br>
-Note that when he receives a bag, that bag is removed from the row.<p></p>
-</blockquote>
+<h3>Problem Statement</h3><p>There are <var><span>$N$</span></var> towns arranged in a line. The towns are numbered <var><span>$1, 2, \ldots, N$</span></var>, and for each integer <var><span>$i$</span></var> satisfying <var><span>$1 \leq i \leq N-1$</span></var>, town <var><span>$i$</span></var> and town <var><span>$i + 1$</span></var> are connected by a road of length <var><span>$A_i$</span></var>.</p>
+<p>You are initially at town <var><span>$S$</span></var>. You can repeatedly move between two towns connected by a road using that road.</p>
+<p>Find the maximum possible number of towns visited in a sequence of moves such that the total distance traveled is at most <var><span>$L$</span></var>. Here, town <var><span>$S$</span></var> is included among the towns visited, and a town visited multiple times is counted only once.</p>
 </section>
 </div>
 
 <div>
 <section>
 <h3>Constraints</h3><ul>
-<li><var><span>$1 \leq N \leq 8 \times 10^5$</span></var></li>
-<li><var><span>$N$</span></var> is an integer.</li>
-<li><var><span>$S$</span></var> is a string of length <var><span>$N$</span></var> consisting of <code>o</code> and <code>x</code>.</li>
+<li><var><span>$2 \leq N \leq 8000$</span></var></li>
+<li><var><span>$1 \leq S \leq N$</span></var></li>
+<li><var><span>$0 \leq L \leq 10^{18}$</span></var></li>
+<li><var><span>$1 \leq A_i \leq 10^9$</span></var></li>
+<li>All input values are integers.</li>
 </ul>
 </section>
 </div>
@@ -34,16 +26,15 @@ Note that when he receives a bag, that bag is removed from the row.<p></p>
 <div>
 <section>
 <h3>Input</h3><p>The input is given from Standard Input in the following format:</p>
-<pre><var><span>$N$</span></var>  
-<var><span>$S$</span></var>  
+<pre><var><span>$N$</span></var> <var><span>$S$</span></var> <var><span>$L$</span></var>
+<var><span>$A_1$</span></var> <var><span>$A_2$</span></var> <var><span>$\ldots$</span></var> <var><span>$A_{N - 1}$</span></var>
 </pre>
 </section>
 </div>
 
 <div>
 <section>
-<h3>Output</h3><p>Output a total of <var><span>$N$</span></var> lines.<br>
-The <var><span>$l$</span></var>-th line should contain the answer for <var><span>$k=l$</span></var>.</p>
+<h3>Output</h3><p>Output the answer.</p>
 </section>
 </div>
 </div>
@@ -51,33 +42,35 @@ The <var><span>$l$</span></var>-th line should contain the answer for <var><span
 <hr>
 <div>
 <section>
-<h3>Sample Input 1<span>Copy</span></h3><div><span>Copy</span></div><pre>3
-5
-oxoxo
-3
-ooo
-1
-x
+<h3>Sample Input 1<span>Copy</span></h3><div><span>Copy</span></div><pre>4
+6 3 10
+5 2 4 1 6
+8 8 17
+2 3 4 4 3 5 1
+2 1 1000000000000000000
+10000
+9 6 28
+5 4 9 2 3 6 1 4
 </pre>
 </section>
 </div>
 
 <div>
 <section>
-<h3>Sample Output 1<span>Copy</span></h3><div><span>Copy</span></div><pre>2
-4
-5
-5
-5
-3
-3
-3
-1
+<h3>Sample Output 1<span>Copy</span></h3><div><span>Copy</span></div><pre>4
+6
+2
+6
 </pre>
-<p>For <var><span>$k=1$</span></var>, the bag he receives is marked "hit".
-He discards it, and the bag he then receives is marked "miss", so he cannot perform any further actions.</p>
+<p>You are initially at town <var><span>$3$</span></var>. If you move in the order town <var><span>$3 \to 2 \to 3 \to 4 \to 5$</span></var>, the total distance traveled is <var><span>$2 + 2 + 4 + 1 = 9$</span></var>, and the towns visited are <var><span>$2, 3, 4, 5$</span></var>, that is, four towns.</p>
+<p>It is impossible to visit five or more towns with a total travel distance of at most <var><span>$10$</span></var>, so the answer for this case is <var><span>$4$</span></var>.</p>
 </section>
 </div>
+
+<hr>
+
+
+
 
 <hr>
 

@@ -1,22 +1,5 @@
 const solve = async () => {
-  const n = await getNum();
-  const s = await getStr();
-  const pre = new Array(n).fill(0);
-  pre[-1] = 0;
-  for (let i = 0; i < n; ++i) {
-    pre[i] = (i === 0 ? 0 : pre[i - 1]) + (s[i] === "x" ? 1 : 0);
-  }
-  for (let i = 0; i < n; ++i) {
-    const numBags = i + 1;
-    const numX = pre[i];
-    const numO = numBags - numX;
-    if (numO === 0) {
-      print(numBags);
-    } else {
-      const j = leftMost(pre, i + 1, n - 1, (count) => count >= i + 1);
-      print(j === null ? n : j + 1);
-    }
-  }
+
 };
 
 class RedBlackNode {
@@ -795,6 +778,22 @@ const max = (...args) => {
     }
   }
   return ans;
+};
+
+// minimum excluded non-negative integer; mex(a) is always in [0, a.length]
+const mex = (a) => {
+  const isBig = a.length > 0 && isBigInt(a[0]);
+  const n = a.length;
+
+  const seen = new Array(n + 1).fill(false);
+  for (const x of a) {
+    const i = isBig ? Number(x) : x;
+    if (i >= 0 && i <= n) seen[i] = true;
+  }
+
+  let m = 0;
+  while (seen[m]) ++m;
+  return isBig ? BigInt(m) : m;
 };
 
 // integers in range [a, b] divisible by x
