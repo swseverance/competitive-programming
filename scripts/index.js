@@ -1,5 +1,5 @@
 const solve = async () => {
-
+  
 };
 
 class RedBlackNode {
@@ -830,7 +830,7 @@ const permutations = function* (a) {
 const leftMost = (a, left, right, fn) => {
   let index = null;
 
-  for (; left <= right; ) {
+  while (left <= right) {
     const mid = left + floor(right - left, 2);
     if (fn(a[mid])) {
       index = mid;
@@ -848,7 +848,7 @@ const leftMost = (a, left, right, fn) => {
 const rightMost = (a, left, right, fn) => {
   let index = null;
 
-  for (; left <= right; ) {
+  while (left <= right) {
     const mid = left + floor(right - left, 2);
     if (fn(a[mid])) {
       index = mid;

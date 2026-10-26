@@ -1,21 +1,28 @@
 
-<p>Score : <var><span>$300$</span></var> points</p>
+<p>Score : <var><span>$400$</span></var> points</p>
 
 <div>
 <section>
-<h3>Problem Statement</h3><p>There are <var><span>$N$</span></var> towns arranged in a line. The towns are numbered <var><span>$1, 2, \ldots, N$</span></var>, and for each integer <var><span>$i$</span></var> satisfying <var><span>$1 \leq i \leq N-1$</span></var>, town <var><span>$i$</span></var> and town <var><span>$i + 1$</span></var> are connected by a road of length <var><span>$A_i$</span></var>.</p>
-<p>You are initially at town <var><span>$S$</span></var>. You can repeatedly move between two towns connected by a road using that road.</p>
-<p>Find the maximum possible number of towns visited in a sequence of moves such that the total distance traveled is at most <var><span>$L$</span></var>. Here, town <var><span>$S$</span></var> is included among the towns visited, and a town visited multiple times is counted only once.</p>
+<h3>Problem Statement</h3><p>There are <var><span>$N$</span></var> planets and <var><span>$M$</span></var> routes. The planets are numbered <var><span>$1$</span></var> to <var><span>$N$</span></var>, and the routes are numbered <var><span>$1$</span></var> to <var><span>$M$</span></var>.</p>
+<p>Route <var><span>$i$</span></var> goes from planet <var><span>$A_i$</span></var> to planet <var><span>$B_i$</span></var>. Each route is one-way.</p>
+<p>A spaceship can perform the following two types of operations.</p>
+<ul>
+<li>Move, without consuming fuel, to the planet with the smallest number among the planets directly reachable by a route from the current planet.</li>
+<li>Choose any planet directly reachable by a route from the current planet, and move to the chosen planet, consuming <var><span>$1$</span></var> unit of fuel.</li>
+</ul>
+<p>Find the minimum amount of fuel the spaceship consumes to start from planet <var><span>$S$</span></var> and arrive at planet <var><span>$T$</span></var>. If it is impossible to reach planet <var><span>$T$</span></var>, print <var><span>$-1$</span></var> instead.</p>
 </section>
 </div>
 
 <div>
 <section>
 <h3>Constraints</h3><ul>
-<li><var><span>$2 \leq N \leq 8000$</span></var></li>
-<li><var><span>$1 \leq S \leq N$</span></var></li>
-<li><var><span>$0 \leq L \leq 10^{18}$</span></var></li>
-<li><var><span>$1 \leq A_i \leq 10^9$</span></var></li>
+<li><var><span>$2 \leq N \leq 2 \times 10^5$</span></var></li>
+<li><var><span>$1 \leq M \leq 2 \times 10^5$</span></var></li>
+<li><var><span>$1 \leq S,T \leq N$</span></var></li>
+<li><var><span>$S \neq T$</span></var></li>
+<li><var><span>$1 \leq A_i, B_i \leq N$</span></var></li>
+<li><var><span>$A_i \neq B_i$</span></var></li>
 <li>All input values are integers.</li>
 </ul>
 </section>
@@ -26,15 +33,17 @@
 <div>
 <section>
 <h3>Input</h3><p>The input is given from Standard Input in the following format:</p>
-<pre><var><span>$N$</span></var> <var><span>$S$</span></var> <var><span>$L$</span></var>
-<var><span>$A_1$</span></var> <var><span>$A_2$</span></var> <var><span>$\ldots$</span></var> <var><span>$A_{N - 1}$</span></var>
+<pre><var><span>$N$</span></var> <var><span>$M$</span></var> <var><span>$S$</span></var> <var><span>$T$</span></var>
+<var><span>$A_1$</span></var> <var><span>$B_1$</span></var>
+<var><span>$\vdots$</span></var>
+<var><span>$A_M$</span></var> <var><span>$B_M$</span></var>
 </pre>
 </section>
 </div>
 
 <div>
 <section>
-<h3>Output</h3><p>Output the answer.</p>
+<h3>Output</h3><p>Print the answer.</p>
 </section>
 </div>
 </div>
@@ -42,35 +51,49 @@
 <hr>
 <div>
 <section>
-<h3>Sample Input 1<span>Copy</span></h3><div><span>Copy</span></div><pre>4
-6 3 10
-5 2 4 1 6
-8 8 17
-2 3 4 4 3 5 1
-2 1 1000000000000000000
-10000
-9 6 28
-5 4 9 2 3 6 1 4
+<h3>Sample Input 1<span>Copy</span></h3><div><span>Copy</span></div><pre>3
+7 10 2 1
+2 5
+2 4
+4 2
+4 3
+3 1
+3 5
+3 6
+5 6
+6 1
+6 7
+7 10 2 7
+2 5
+2 4
+4 2
+4 3
+3 1
+3 5
+3 6
+5 6
+6 1
+6 7
+2 1 1 2
+2 1
 </pre>
 </section>
 </div>
 
 <div>
 <section>
-<h3>Sample Output 1<span>Copy</span></h3><div><span>Copy</span></div><pre>4
-6
+<h3>Sample Output 1<span>Copy</span></h3><div><span>Copy</span></div><pre>1
 2
-6
+-1
 </pre>
-<p>You are initially at town <var><span>$3$</span></var>. If you move in the order town <var><span>$3 \to 2 \to 3 \to 4 \to 5$</span></var>, the total distance traveled is <var><span>$2 + 2 + 4 + 1 = 9$</span></var>, and the towns visited are <var><span>$2, 3, 4, 5$</span></var>, that is, four towns.</p>
-<p>It is impossible to visit five or more towns with a total travel distance of at most <var><span>$10$</span></var>, so the answer for this case is <var><span>$4$</span></var>.</p>
+<p>By moving in the following order, the spaceship can travel from planet <var><span>$2$</span></var> to planet <var><span>$1$</span></var> with a fuel consumption of <var><span>$1$</span></var>.</p>
+<ol>
+<li>Move from planet <var><span>$2$</span></var> to planet <var><span>$4$</span></var> without consuming fuel.</li>
+<li>Move from planet <var><span>$4$</span></var> to planet <var><span>$3$</span></var>, consuming <var><span>$1$</span></var> unit of fuel.</li>
+<li>Move from planet <var><span>$3$</span></var> to planet <var><span>$1$</span></var> without consuming fuel.</li>
+</ol>
 </section>
 </div>
-
-<hr>
-
-
-
 
 <hr>
 
