@@ -1,30 +1,33 @@
+function Person(name, count, height) {
+  this.name = name;
+  this.count = count;
+  this.height = height;
+}
+
 const solve = async () => {
-  const [n, x] = await getNums();
-  const a = await getNums();
-  let ans = Infinity;
-  for (let left = 1, right = a[n - 1] - a[0]; left <= right; ) {
-    const k = floor(left + right, 2);
-    const dpF = new Array(n);
-    const dpB = new Array(n);
-    for (let i = 0; i < n; ++i) {
-      const forwardCost = (i < n - 1) && ((a[i + 1] - a[i] <= k) ? 0 : 1);
-      const backwardCost = (i > 0) && (((a[i - 1] + k) >= (a[i] - k)) ? 0 : 1);
-      if (i === 0) {
-        dpF[i] = forwardCost;
-        dpB[i] = backwardCost;
-      } else {
-        dpF[i] = min(dpF[i - 1], dpB[i - 1]) + forwardCost;
-        dpB[i] = min(dpF[i - 1], dpB[i - 1]) + backwardCost;
-      }
-    }
-    if (min(dpF[n - 1], dpB[n - 1]) <= x) {
-      ans = k;
-      right = k - 1;
-    } else {
-      left = k + 1;
-    }
+  const n = await getNum();
+  const people = [];
+  for (let i = 0; i < n; ++i) {
+    const [name, count] = await getStr().then((s) => s.split(" "));
+    people.push(new Person(name, count));
   }
-  print(ans);
+  people.sort((a, b) => nonDecreasing(a.count, b.count));
+  people[0].height = 1000000000;
+  for (let i = 1; i < n; ++i) {
+    if (people[i].count === people[i - 1].count) people[i].height = people[i - 1].height;
+    else people[i].height = people[i - 1].height - 1;
+  }
+  const queue = [];
+  for (const person of people) {
+    if (queue.length < person.count) return print(-1);
+    const extra = [];
+    while (queue.length > person.count) extra.push(queue.pop());
+    queue.push(person);
+    while (extra.length) queue.push(extra.pop());
+  }
+  for (const { name, height } of queue) {
+    print(`${name} ${height}`);
+  }
 };
 
 class RedBlackNode {

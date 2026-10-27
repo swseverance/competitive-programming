@@ -1,52 +1,50 @@
 #include <bits/stdc++.h>
-
-#define int long long
-
 using namespace std;
 
-const int INF = (int)4e18;
+static void solve() {
+  int n;
+  cin >> n;
 
-void solve() {
-  int n, x;
-  cin >> n >> x;
+  vector<string> names(n);
+  vector<long long> a(n);
+  for (int i = 0; i < n; ++i) cin >> names[i] >> a[i];
 
-  vector<int> a(n);
-  for (int i = 0; i < n; ++i)
-    cin >> a[i];
+  vector<int> idx(n);
+  for (int i = 0; i < n; ++i) idx[i] = i;
+  stable_sort(idx.begin(), idx.end(), [&](int x, int y) { return a[x] < a[y]; });
 
-  auto feasible = [&](int k) -> bool {
-    vector<int> dpU(n), dpC(n);
-    dpU[0] = 0;
-    dpC[0] = INF;
-    for (int i = 1; i < n; ++i) {
-      int g = a[i] - a[i - 1];
-      int c1 = (g > k) ? 1 : 0;
-      int c2 = (g <= k) ? 0 : (g <= 2 * k ? 1 : 2);
-      dpU[i] = min(dpU[i - 1] + c1, dpC[i - 1] + 0);
-      dpC[i] = min(dpU[i - 1] + c2, dpC[i - 1] + c1);
-    }
-    return dpC[n - 1] <= x;
-  };
-
-  int lo = 1, hi = a[n - 1] - a[0];
-  while (lo < hi) {
-    int mid = lo + (hi - lo) / 2;
-    if (feasible(mid))
-      hi = mid;
-    else
-      lo = mid + 1;
+  vector<long long> height(n);
+  height[idx[0]] = 1000000000LL;
+  for (int i = 1; i < n; ++i) {
+    height[idx[i]] = height[idx[i - 1]] - (a[idx[i]] == a[idx[i - 1]] ? 0 : 1);
   }
 
-  cout << lo << "\n";
+  vector<pair<string, long long>> queue;
+  queue.reserve(n);
+  bool ok = true;
+  for (int i = 0; i < n; ++i) {
+    int p = idx[i];
+    long long cnt = a[p];
+    if ((long long)queue.size() < cnt) {
+      ok = false;
+      break;
+    }
+    queue.insert(queue.begin() + cnt, {names[p], height[p]});
+  }
+
+  if (!ok) {
+    cout << -1 << "\n";
+    return;
+  }
+  for (auto& pr : queue) cout << pr.first << " " << pr.second << "\n";
 }
 
-signed main() {
+int main() {
   ios_base::sync_with_stdio(false);
   cin.tie(nullptr);
 
   int t = 1;
   cin >> t;
-
-  while (t--)
-    solve();
+  while (t--) solve();
+  return 0;
 }

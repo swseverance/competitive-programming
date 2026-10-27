@@ -11,21 +11,28 @@ const outputLines = [];
 for (let i = 0; i < NUM_TESTS; ++i) {
   const arr = Array.from(
     {
-      length: randInt(1, 2)
+      length: 4
     },
-    () => randInt(0, 1000000)
+    () => randInt(1, 10)
   );
 
-  inputLines.push(arr.length);
-  inputLines.push(arr.join(' '));
+  const counts = [];
+  for (let j = 0; j < arr.length; ++j) {
+    let count = 0;
+    for (let k = 0; k < j; ++k) {
+      if (arr[k] > arr[j])
+        ++count;
+    }
+    counts.push(count);
+  }
 
-  let min = Math.min(...arr);
-  let max = Math.max(...arr);
-  let ans = max | min;
-  for (let i = min; i <= max; ++i)
-    ans = Math.max(ans, max | i);
+  inputLines.push(4);
+  inputLines.push(`a ${counts[0]}`);
+  inputLines.push(`b ${counts[1]}`);
+  inputLines.push(`c ${counts[2]}`);
+  inputLines.push(`d ${counts[3]}`);
 
-  outputLines.push(ans);
+  outputLines.push('something');
 }
 
 fs.writeFileSync(
