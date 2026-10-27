@@ -1,5 +1,30 @@
 const solve = async () => {
-  
+  const [n, x] = await getNums();
+  const a = await getNums();
+  let ans = Infinity;
+  for (let left = 1, right = a[n - 1] - a[0]; left <= right; ) {
+    const k = floor(left + right, 2);
+    const dpF = new Array(n);
+    const dpB = new Array(n);
+    for (let i = 0; i < n; ++i) {
+      const forwardCost = (i < n - 1) && ((a[i + 1] - a[i] <= k) ? 0 : 1);
+      const backwardCost = (i > 0) && (((a[i - 1] + k) >= (a[i] - k)) ? 0 : 1);
+      if (i === 0) {
+        dpF[i] = forwardCost;
+        dpB[i] = backwardCost;
+      } else {
+        dpF[i] = min(dpF[i - 1], dpB[i - 1]) + forwardCost;
+        dpB[i] = min(dpF[i - 1], dpB[i - 1]) + backwardCost;
+      }
+    }
+    if (min(dpF[n - 1], dpB[n - 1]) <= x) {
+      ans = k;
+      right = k - 1;
+    } else {
+      left = k + 1;
+    }
+  }
+  print(ans);
 };
 
 class RedBlackNode {

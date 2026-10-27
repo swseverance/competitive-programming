@@ -1,56 +1,43 @@
 #include <bits/stdc++.h>
 
+#define int long long
+
 using namespace std;
 
+const int INF = (int)4e18;
+
 void solve() {
-  int n, m, s, t;
-  cin >> n >> m >> s >> t;
+  int n, x;
+  cin >> n >> x;
 
-  vector<vector<int>> adj(n + 1);
-  for (int i = 0; i < m; ++i) {
-    int a, b;
-    cin >> a >> b;
-    adj[a].push_back(b);
-  }
+  vector<int> a(n);
+  for (int i = 0; i < n; ++i)
+    cin >> a[i];
 
-  vector<int> minNeighbor(n + 1, -1);
-  for (int u = 1; u <= n; ++u) {
-    if (!adj[u].empty())
-      minNeighbor[u] = *min_element(adj[u].begin(), adj[u].end());
-  }
-
-  const int INF = INT_MAX;
-  vector<int> dist(n + 1, INF);
-  vector<bool> visited(n + 1, false);
-  deque<int> dq;
-
-  dist[s] = 0;
-  dq.push_back(s);
-
-  while (!dq.empty()) {
-    int u = dq.front();
-    dq.pop_front();
-    if (visited[u])
-      continue;
-    visited[u] = true;
-
-    if (minNeighbor[u] != -1) {
-      int v = minNeighbor[u];
-      if (dist[v] > dist[u]) {
-        dist[v] = dist[u];
-        dq.push_front(v);
-      }
+  auto feasible = [&](int k) -> bool {
+    vector<int> dpU(n), dpC(n);
+    dpU[0] = 0;
+    dpC[0] = INF;
+    for (int i = 1; i < n; ++i) {
+      int g = a[i] - a[i - 1];
+      int c1 = (g > k) ? 1 : 0;
+      int c2 = (g <= k) ? 0 : (g <= 2 * k ? 1 : 2);
+      dpU[i] = min(dpU[i - 1] + c1, dpC[i - 1] + 0);
+      dpC[i] = min(dpU[i - 1] + c2, dpC[i - 1] + c1);
     }
+    return dpC[n - 1] <= x;
+  };
 
-    for (int v : adj[u]) {
-      if (dist[v] > dist[u] + 1) {
-        dist[v] = dist[u] + 1;
-        dq.push_back(v);
-      }
-    }
+  int lo = 1, hi = a[n - 1] - a[0];
+  while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (feasible(mid))
+      hi = mid;
+    else
+      lo = mid + 1;
   }
 
-  cout << (dist[t] == INF ? -1 : dist[t]) << "\n";
+  cout << lo << "\n";
 }
 
 signed main() {
