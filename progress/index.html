@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CF Problem C Tracker</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f3f4f6;
+    --border: #e1e4e8;
+    --text: #1a1a1a;
+    --muted: #6a737d;
+    --accent: #0969da;
+    --div2: #1a7f37;
+    --edu: #9a6700;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+  }
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  header h1 {
+    font-size: 16px;
+    margin: 0;
+    font-weight: 600;
+  }
+  #status {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  main {
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+  thead th {
+    height: 40px;
+    text-align: left;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 0 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 52px;
+    background: var(--bg);
+  }
+  tbody tr:hover {
+    background: var(--panel);
+  }
+  tbody tr.solved {
+    background: #d4edc9;
+  }
+  tbody tr.solved:hover {
+    background: #c3e5b3;
+  }
+  td {
+    height: 40px;
+    padding: 0 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+  th.date, td.date {
+    color: var(--muted);
+    white-space: nowrap;
+    width: 100px;
+  }
+  th.contest, td.contest { width: 480px; }
+  td.contest {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+  }
+  td.contest .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  td.contest a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  td.contest a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex: none;
+    vertical-align: middle;
+  }
+  .badge.div2 { background: rgba(26,127,55,0.12); color: var(--div2); }
+  .badge.edu { background: rgba(154,103,0,0.12); color: var(--edu); }
+  th.rating, td.rating { width: 90px; color: var(--muted); }
+  td.problem {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  td.problem a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  td.problem a:hover { text-decoration: underline; }
+  #sentinel {
+    height: 1px;
+  }
+  #end-msg, #empty-msg {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+    display: none;
+  }
+  #error {
+    color: #cf222e;
+    padding: 24px;
+    display: none;
+  }
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CF Problem&nbsp;C Tracker</h1>
+  <span id="status">loading…</span>
+</header>
+
+<main>
+  <table>
+    <thead>
+      <tr>
+        <th class="date">Date</th>
+        <th class="contest">Contest</th>
+        <th class="rating">Rating</th>
+        <th class="problem">Problem C</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="sentinel"></div>
+  <div id="end-msg">— end of list —</div>
+  <div id="empty-msg">No problems match the current filters.</div>
+  <div id="error"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const CHUNK_SIZE = 40;
+  const HANDLE = "so_crates_83";
+  const REQUEST_DELAY_MS = 1500;
+
+  const statusEl = document.getElementById("status");
+  const rowsEl = document.getElementById("rows");
+  const sentinelEl = document.getElementById("sentinel");
+  const endMsgEl = document.getElementById("end-msg");
+  const emptyMsgEl = document.getElementById("empty-msg");
+  const errorEl = document.getElementById("error");
+
+  let allProblems = [];   // every C problem from Div.2 or Educational contests, newest first
+  let renderedCount = 0;
+
+  function delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function fetchJson(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+    const json = await res.json();
+    if (json.status !== "OK") throw new Error(`${url} -> API status ${json.status}: ${json.comment || ""}`);
+    return json.result;
+  }
+
+  function classifyContest(name) {
+    const isDiv2 = /div\.\s*2\b/i.test(name);
+    const isEducational = /^educational/i.test(name);
+    return { isDiv2, isEducational };
+  }
+
+  function formatDate(unixSeconds) {
+    if (!unixSeconds) return "";
+    const d = new Date(unixSeconds * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  async function load() {
+    statusEl.textContent = "fetching contest list…";
+    const contests = await fetchJson("https://codeforces.com/api/contest.list");
+
+    await delay(REQUEST_DELAY_MS);
+
+    statusEl.textContent = "fetching problem set…";
+    const problemData = await fetchJson("https://codeforces.com/api/problemset.problems");
+
+    statusEl.textContent = "fetching your submissions…";
+    const submissions = await fetchJson(
+      `https://codeforces.com/api/user.status?handle=${encodeURIComponent(HANDLE)}`
+    );
+
+    const solved = new Set();
+    for (const s of submissions) {
+      if (s.verdict !== "OK" || !s.problem) continue;
+      solved.add(`${s.problem.contestId}_${s.problem.index}`);
+    }
+
+    statusEl.textContent = "crunching…";
+
+    const contestById = new Map();
+    for (const c of contests) {
+      if (c.phase !== "FINISHED") continue;
+      const { isDiv2, isEducational } = classifyContest(c.name);
+      if (!isDiv2 && !isEducational) continue;
+      contestById.set(c.id, {
+        name: c.name,
+        startTimeSeconds: c.startTimeSeconds,
+        isDiv2,
+        isEducational,
+      });
+    }
+
+    const result = [];
+    for (const p of problemData.problems) {
+      if (p.index !== "C") continue;
+      const contest = contestById.get(p.contestId);
+      if (!contest) continue;
+      result.push({
+        contestId: p.contestId,
+        contestName: contest.name,
+        startTimeSeconds: contest.startTimeSeconds,
+        isDiv2: contest.isDiv2,
+        isEducational: contest.isEducational,
+        name: p.name,
+        rating: p.rating || null,
+        tags: p.tags || [],
+        solved: solved.has(`${p.contestId}_C`),
+      });
+    }
+
+    result.sort((a, b) => (a.startTimeSeconds || 0) - (b.startTimeSeconds || 0));
+
+    allProblems = result;
+    const solvedCount = allProblems.filter((p) => p.solved).length;
+    statusEl.textContent = `${allProblems.length} problems · ${solvedCount} solved`;
+    emptyMsgEl.style.display = allProblems.length === 0 ? "block" : "none";
+    renderNextChunk();
+  }
+
+  function renderNextChunk() {
+    const next = allProblems.slice(renderedCount, renderedCount + CHUNK_SIZE);
+    const frag = document.createDocumentFragment();
+
+    for (const p of next) {
+      const tr = document.createElement("tr");
+      if (p.solved) tr.className = "solved";
+
+      const tdDate = document.createElement("td");
+      tdDate.className = "date";
+      tdDate.textContent = formatDate(p.startTimeSeconds);
+      tr.appendChild(tdDate);
+
+      const tdContest = document.createElement("td");
+      tdContest.className = "contest";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "name";
+      const a = document.createElement("a");
+      a.href = `https://codeforces.com/contest/${p.contestId}`;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.title = p.contestName;
+      a.textContent = p.contestName;
+      nameSpan.appendChild(a);
+      tdContest.appendChild(nameSpan);
+      if (p.isDiv2) {
+        const b = document.createElement("span");
+        b.className = "badge div2";
+        b.textContent = "Div.2";
+        tdContest.appendChild(b);
+      }
+      if (p.isEducational) {
+        const b = document.createElement("span");
+        b.className = "badge edu";
+        b.textContent = "Edu";
+        tdContest.appendChild(b);
+      }
+      tr.appendChild(tdContest);
+
+      const tdRating = document.createElement("td");
+      tdRating.className = "rating";
+      tdRating.textContent = p.solved ? (p.rating || "—") : "—";
+      tr.appendChild(tdRating);
+
+      const tdProblem = document.createElement("td");
+      tdProblem.className = "problem";
+      const pa = document.createElement("a");
+      pa.href = `https://codeforces.com/contest/${p.contestId}/problem/C`;
+      pa.target = "_blank";
+      pa.rel = "noopener";
+      pa.title = p.name;
+      pa.textContent = p.name;
+      tdProblem.appendChild(pa);
+      tr.appendChild(tdProblem);
+
+      frag.appendChild(tr);
+    }
+
+    rowsEl.appendChild(frag);
+    renderedCount += next.length;
+
+    endMsgEl.style.display = renderedCount >= allProblems.length && allProblems.length > 0 ? "block" : "none";
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && renderedCount < allProblems.length) {
+        renderNextChunk();
+      }
+    }
+  }, { rootMargin: "300px" });
+  observer.observe(sentinelEl);
+
+  load().catch((err) => {
+    console.error(err);
+    statusEl.textContent = "error";
+    errorEl.style.display = "block";
+    errorEl.textContent = "Failed to load Codeforces data: " + err.message;
+  });
+})();
+</script>
+
+</body>
+</html>
