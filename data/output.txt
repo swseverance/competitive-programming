@@ -1,5 +1,6 @@
-a 150
-c 170
-d 180
-b 160
--1
+YES
+NO
+NO
+YES
+YES
+NO

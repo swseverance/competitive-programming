@@ -1,33 +1,5 @@
-function Person(name, count, height) {
-  this.name = name;
-  this.count = count;
-  this.height = height;
-}
-
 const solve = async () => {
-  const n = await getNum();
-  const people = [];
-  for (let i = 0; i < n; ++i) {
-    const [name, count] = await getStr().then((s) => s.split(" "));
-    people.push(new Person(name, count));
-  }
-  people.sort((a, b) => nonDecreasing(a.count, b.count));
-  people[0].height = 1000000000;
-  for (let i = 1; i < n; ++i) {
-    if (people[i].count === people[i - 1].count) people[i].height = people[i - 1].height;
-    else people[i].height = people[i - 1].height - 1;
-  }
-  const queue = [];
-  for (const person of people) {
-    if (queue.length < person.count) return print(-1);
-    const extra = [];
-    while (queue.length > person.count) extra.push(queue.pop());
-    queue.push(person);
-    while (extra.length) queue.push(extra.pop());
-  }
-  for (const { name, height } of queue) {
-    print(`${name} ${height}`);
-  }
+  
 };
 
 class RedBlackNode {
@@ -853,10 +825,10 @@ const permutations = function* (a) {
   yield* dfs(0);
 };
 
-// returns null if condition cannot be met
+// returns right + 1 if condition cannot be met
 // fn should use >= or <= not ===
 const leftMost = (a, left, right, fn) => {
-  let index = null;
+  let index = right + 1;
 
   while (left <= right) {
     const mid = left + floor(right - left, 2);
@@ -871,10 +843,10 @@ const leftMost = (a, left, right, fn) => {
   return index;
 };
 
-// returns null if condition cannot be met
+// returns left - 1 if condition cannot be met
 // fn should use >= or <= not ===
 const rightMost = (a, left, right, fn) => {
-  let index = null;
+  let index = left - 1;
 
   while (left <= right) {
     const mid = left + floor(right - left, 2);

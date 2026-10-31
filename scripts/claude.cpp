@@ -2,41 +2,47 @@
 using namespace std;
 
 static void solve() {
-  int n;
-  cin >> n;
+  long long n, m, v;
+  cin >> n >> m >> v;
 
-  vector<string> names(n);
-  vector<long long> a(n);
-  for (int i = 0; i < n; ++i) cin >> names[i] >> a[i];
+  long long k = n - 2;              // size of the "big" side
+  long long minEdges = n - 1;       // spanning tree lower bound
+  long long maxExtra = k * (k - 1) / 2;
 
-  vector<int> idx(n);
-  for (int i = 0; i < n; ++i) idx[i] = i;
-  stable_sort(idx.begin(), idx.end(), [&](int x, int y) { return a[x] < a[y]; });
-
-  vector<long long> height(n);
-  height[idx[0]] = 1000000000LL;
-  for (int i = 1; i < n; ++i) {
-    height[idx[i]] = height[idx[i - 1]] - (a[idx[i]] == a[idx[i - 1]] ? 0 : 1);
-  }
-
-  vector<pair<string, long long>> queue;
-  queue.reserve(n);
-  bool ok = true;
-  for (int i = 0; i < n; ++i) {
-    int p = idx[i];
-    long long cnt = a[p];
-    if ((long long)queue.size() < cnt) {
-      ok = false;
-      break;
-    }
-    queue.insert(queue.begin() + cnt, {names[p], height[p]});
-  }
-
-  if (!ok) {
-    cout << -1 << "\n";
+  if (m < minEdges || m > minEdges + maxExtra) {
+    cout << "-1\n";
     return;
   }
-  for (auto& pr : queue) cout << pr.first << " " << pr.second << "\n";
+
+  long long a = (v != 1) ? 1 : 2;   // the lone node on the small side
+  vector<long long> B;
+  B.reserve(k);
+  for (long long node = 1; node <= n; ++node) {
+    if (node != v && node != a) B.push_back(node);
+  }
+
+  vector<pair<long long, long long>> edges;
+  edges.reserve(m);
+
+  edges.push_back({v, a});
+  if (k >= 1) edges.push_back({v, B[0]});
+  for (long long i = 1; i < k; ++i) edges.push_back({B[i - 1], B[i]});
+
+  long long extra = m - minEdges;
+
+  for (long long i = 1; i < k && extra > 0; ++i) {
+    edges.push_back({v, B[i]});
+    --extra;
+  }
+
+  for (long long i = 0; i < k && extra > 0; ++i) {
+    for (long long j = i + 2; j < k && extra > 0; ++j) {
+      edges.push_back({B[i], B[j]});
+      --extra;
+    }
+  }
+
+  for (auto& e : edges) cout << e.first << " " << e.second << "\n";
 }
 
 int main() {
