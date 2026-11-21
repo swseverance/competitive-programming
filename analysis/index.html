@@ -3,23 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>Lock and Unlock - Tutorial</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; line-height: 1.5; padding: 0 16px; }
+    code { background: #f0f0f0; padding: 2px 5px; border-radius: 3px; }
+    pre { background: #f0f0f0; padding: 12px; overflow-x: auto; border-radius: 5px; }
+  </style>
 </head>
 <body>
-  <script>
-    function check(n) {
-      const visited = new Array(n).fill(false);
-      let index = 0;
-      let jump = 0;
-      for (let times = 0; times < 1000; ++times) {
-        visited[index] = true;
-        index = (index + jump) % n;
-        ++jump;
-      }
-      return visited.every(v => v === true);
-    }
-    for (let i = 0; i < 20; ++i)
-      console.log('i = ', i, check(i));
-  </script>
+  <h1>Lock and Unlock</h1>
+
+  <h2>What's happening</h2>
+  <p>
+    Each move: lock some elements (cost = how many you lock), then shift every
+    <em>unlocked</em> element by +1 or -1. Goal: make all elements equal, as
+    cheaply as possible, in as few moves as possible (cheapest cost first,
+    fewest moves second).
+  </p>
+
+  <h2>Key idea: sort first</h2>
+  <p>
+    Only the gaps between neighboring values matter. Sort the array into
+    <code>b[1] &le; b[2] &le; ... &le; b[n]</code>. To make everything equal,
+    every gap <code>b[i+1] - b[i]</code> must shrink to 0.
+  </p>
+
+  <h2>Closing one gap</h2>
+  <p>
+    To close the gap between <code>b[i]</code> and <code>b[i+1]</code> by 1,
+    you must move the two sides toward each other <strong>without breaking
+    any other gap</strong>. That means moving one whole side as a block:
+  </p>
+  <ul>
+    <li>Lock the left side (<code>i</code> elements) and decrease everyone else by 1, or</li>
+    <li>Lock the right side (<code>n-i</code> elements) and increase everyone else by 1.</li>
+  </ul>
+  <p>
+    Pick whichever side is smaller to lock. So closing this one gap by 1 costs
+    <code>min(i, n-i)</code>.
+  </p>
+
+  <h2>Total cost</h2>
+  <p>Every gap is independent, so just add up the cost of closing each one completely:</p>
+  <pre>cost = sum over i of (b[i+1] - b[i]) * min(i, n-i)</pre>
+
+  <h2>Minimum number of operations</h2>
+  <p>
+    Each operation shifts a whole side by 1, so the overall spread
+    <code>b[n] - b[1]</code> shrinks by exactly 1 per operation. You can't do
+    better than that, and the cost-optimal plan above already shrinks it by 1
+    every time. So the answer is just:
+  </p>
+  <pre>ops = b[n] - b[1]</pre>
+
+  <h2>Code</h2>
+  <pre>sort(a.begin(), a.end());
+
+long long cost = 0;
+for (int i = 0; i &lt; n - 1; i++)
+    cost += (a[i+1] - a[i]) * min(i + 1, n - i - 1);
+
+cout &lt;&lt; cost &lt;&lt; ' ' &lt;&lt; a[n-1] - a[0] &lt;&lt; '\n';</pre>
+
+  <h2>Example</h2>
+  <p><code>[1, 2, 3]</code> &rarr; sorted: <code>[1, 2, 3]</code>, n = 3</p>
+  <ul>
+    <li>Gap between 1 and 2: size 1, <code>min(1, 2) = 1</code> &rarr; cost 1</li>
+    <li>Gap between 2 and 3: size 1, <code>min(2, 1) = 1</code> &rarr; cost 1</li>
+  </ul>
+  <p>Total cost = 2. Operations = 3 - 1 = 2. Matches the sample output <code>2 2</code>.</p>
 </body>
 </html>

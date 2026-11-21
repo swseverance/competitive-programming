@@ -122,6 +122,7 @@ function addCornerButton(container, label, onClick) {
 const LANG_OPTION_PATTERN = {
   js: /^JavaScript \(Node\.js/i,
   cpp: /^C\+\+23 \(GCC/i,
+  c: /^C23 \(GCC/i,
 };
 
 function selectLanguage(lang) {
@@ -254,7 +255,9 @@ if (/^\/contests\/[^/]+\/tasks\/[^/]+/.test(window.location.pathname)) {
     const jsBtn = makeSubmitBtn("JavaScript", "js");
     const cppBtn = makeSubmitBtn("C++", "cpp");
 
-    btnContainer.append(localBtn, claudeBtn, jsBtn, cppBtn);
+    const cBtn = makeSubmitBtn("C", "c");
+
+    btnContainer.append(localBtn, claudeBtn, jsBtn, cppBtn, cBtn);
     firstInputPart.before(btnContainer);
   }
 }

@@ -1,5 +1,15 @@
 const solve = async () => {
-  
+  const n = await getNum();
+  const a = await getNums();
+  a.sort(nonDecreasing);
+  let cost = 0;
+  let operations = 0;
+  for (let i = 0; i < n - 1; ++i) {
+    const delta = a[i + 1] - a[i];
+    operations += delta;
+    cost += min(i + 1, n - i - 1) * delta;
+  }
+  print(`${cost} ${operations}`);
 };
 
 class RedBlackNode {

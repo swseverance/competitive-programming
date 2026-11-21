@@ -1,0 +1,771 @@
+<p>Thanks for participating in the round. We hope you enjoyed the problems!!!</p><h4><a>2278A - Fraction and Six</a></h4> <div></div> <div><b>Idea</b><div><p>The problem requires the remaining characters in the numerator $p$ to form exactly the string <code>six</code> after completely cancelling out the denominator $q$. </p><p>This means the collection of characters in $p$ must be exactly the characters in $q$ combined with the letters <code>s</code>, <code>i</code>, and <code>x</code>. Therefore, if we append the string <code>six</code> to $q$, the modified string $q$ must be an exact anagram of $p$. We can check this condition by sorting both strings and verifying if they are identical, or by comparing their character frequency counts.</p><p>Time Complexity: $\mathcal{O}(n + m)$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main(){
+
+    int t;
+    cin &gt;&gt; t;
+
+    while(t--){
+        int n, m;
+        string p, q;
+        cin &gt;&gt; n &gt;&gt; m &gt;&gt; p &gt;&gt; q;
+
+        q += "six";
+
+        vector&lt;int&gt; pc(255, 0), qc(255, 0);
+        for(auto&amp; z : p) pc[z]++;
+        for(auto&amp; z : q) qc[z]++;
+
+        if(pc == qc) cout &lt;&lt; "YES\n";
+        else cout &lt;&lt; "NO\n";
+    }
+
+    return 0;
+}</code></pre></div></div> <div><b>Rate The Problem!</b><div><ul>   <li>
+<style>
+
+</style>
+
+    <span>
+        <a>
+            <i>
+                <span>10</span>
+            </i>
+        </a>
+    </span>
+
+    <script>
+        $(function() {
+            const likeFormUtil = {};
+            likeFormUtil.getCount = function ($count) {
+                return Number($count.attr("data-value"));
+            };
+            likeFormUtil.setCount = function ($count, value) {
+                $count.attr("data-value", value);
+                $count.text(value);
+            };
+            likeFormUtil.like = function ($likeForm) {
+                $likeForm.find(".likeState").addClass("liked");
+                const $likeCount = $likeForm.find(".likeCount");
+                likeFormUtil.setCount($likeCount, likeFormUtil.getCount($likeCount) + 1);
+            };
+            likeFormUtil.unLike = function ($likeForm) {
+                if ($likeForm.find(".likeState").hasClass("liked")) {
+                    $likeForm.find(".likeState").removeClass("liked");
+                    const $likeCount = $likeForm.find(".likeCount");
+                    likeFormUtil.setCount($likeCount, likeFormUtil.getCount($likeCount) - 1);
+                }
+            };
+            likeFormUtil.dislike = function ($likeForm) {
+                $likeForm.find(".dislikeState").addClass("disliked");
+                const $dislikeCount = $likeForm.find(".dislikeCount");
+                likeFormUtil.setCount($dislikeCount, likeFormUtil.getCount($dislikeCount) + 1);
+            };
+            likeFormUtil.unDislike = function ($likeForm) {
+                if ($likeForm.find(".dislikeState").hasClass("disliked")) {
+                    $likeForm.find(".dislikeState").removeClass("disliked");
+                    const $dislikeCount = $likeForm.find(".dislikeCount");
+                    likeFormUtil.setCount($dislikeCount, likeFormUtil.getCount($dislikeCount) - 1);
+                }
+            };
+            likeFormUtil.disable = function ($likeForm) {
+                $likeForm.find(".likeActionLink").off("click");
+                $likeForm.find(".likeActionLink").on("click", function () {
+                    return false;
+                });
+                $likeForm.find(".dislikeActionLink").off("click");
+                $likeForm.find(".dislikeActionLink").on("click", function () {
+                    return false;
+                });
+            };
+            likeFormUtil.enable = function ($likeForm) {
+                $likeForm.find(".likeActionLink").off("click");
+                $likeForm.find(".likeActionLink").on("click", onLike);
+                $likeForm.find(".dislikeActionLink").off("click");
+                $likeForm.find(".dislikeActionLink").on("click", onDislike);
+            };
+            likeFormUtil.applyLikeableInformation = function(likeableInformation) {
+                const id = likeableInformation.likeable.id;
+                const $likeForm = $(".likeActionLink[data-likeableId='" + id + "']").closest(".likeForm");
+                likeFormUtil.setCount($likeForm.find(".likeCount"), likeableInformation.likeCount);
+                likeFormUtil.setCount($likeForm.find(".dislikeCount"), likeableInformation.dislikeCount);
+                if (likeableInformation.liked) {
+                    $likeForm.find(".likeState").addClass("liked");
+                } else {
+                    $likeForm.find(".likeState").removeClass("liked");
+                }
+                if (likeableInformation.disliked) {
+                    $likeForm.find(".likeState").addClass("disliked");
+                } else {
+                    $likeForm.find(".likeState").removeClass("disliked");
+                }
+            }
+            likeFormUtil.applyLikeableInformations = function(likeableInformations) {
+                likeableInformations.forEach((applyLikeableInformation) => {
+                    likeFormUtil.applyLikeableInformation(applyLikeableInformation);
+                });
+            }
+
+            function onLike() {
+                const $likeActionLink = $(this);
+                const likeableId = $likeActionLink.attr("data-likeableId");
+                const $likeForm = $likeActionLink.parent();
+
+                likeFormUtil.disable($likeForm);
+                $.post("/data/like", {
+                    action: "like",
+                    likeableId: likeableId
+                }, function (data) {
+                    if (data["success"] === true) {
+                        if (data["liked"]) {
+                            Codeforces.showMessage('Added to liked');
+                        } else {
+                            Codeforces.showMessage('Removed from liked');
+                        }
+                        likeFormUtil.applyLikeableInformations(data["likeableInformations"]);
+                    } else {
+                        Codeforces.showMessage(data["message"] || "Error");
+                    }
+                    likeFormUtil.enable($likeForm);
+                }, "json");
+                return false;
+            }
+
+            function onDislike() {
+                const $dislikeActionLink = $(this);
+                const likeableId = $dislikeActionLink.attr("data-likeableId");
+                const $likeForm = $dislikeActionLink.parent();
+
+                likeFormUtil.disable($likeForm);
+                $.post("/data/like", {
+                    action: "dislike",
+                    likeableId: likeableId
+                }, function (data) {
+                    if (data["success"] === true) {
+                        if (data["disliked"]) {
+                            Codeforces.showMessage('Added to disliked');
+                        } else {
+                            Codeforces.showMessage('Removed from disliked');
+                        }
+                        likeFormUtil.applyLikeableInformations(data["likeableInformations"]);
+                    } else {
+                        Codeforces.showMessage(data["message"] || "Error");
+                    }
+                    likeFormUtil.enable($likeForm);
+                }, "json");
+                return false;
+            }
+
+            $(".likeActionLink").click(onLike);
+            $(".dislikeActionLink").click(onDislike);
+
+            $(".likeCount").add(".dislikeCount").each(function () {
+                const $count = $(this);
+                likeFormUtil.setCount($count, likeFormUtil.getCount($count));
+            });
+        });
+    </script>
+
+<script> $(function () {
+}); </script>
+
+ Best Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>18</span>
+            </i>
+        </a>
+    </span>
+
+
+ Good Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>47</span>
+            </i>
+        </a>
+    </span>
+
+
+ Okay Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>12</span>
+            </i>
+        </a>
+    </span>
+
+
+ Bad Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>2</span>
+            </i>
+        </a>
+    </span>
+
+
+ Didn't Solve</li> </ul></div></div><h4><a>2278B - Stakes and Shapes</a></h4> <div></div> <div><b>Idea</b><div><p>Let's consider a strategy where Bob plays the exact same move in all $x+y+z$ rounds. </p><p>If Bob chooses to always play the move that beats Alice's most frequent choice, the number of rounds he wins will be exactly the maximum of $x, y,$ and $z$. </p><p>Alice will only win the rounds where she plays the move that beats Bob's choice. The number of rounds she wins will correspond to one of the other two frequencies. </p><p>Since the maximum frequency is at least as large as the remaining frequencies, the number of rounds Bob wins will always be at least the number of rounds Alice wins. Therefore, the optimal sequence is to simply find the maximum of $x, y,$ and $z$ and output its counter-move $x+y+z$ times.</p><p>Time Complexity: $\mathcal{O}(x+y+z)$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main(){
+
+    int t;
+    cin &gt;&gt; t;
+
+    while(t--){
+        vector&lt;int&gt; a(3);
+        cin &gt;&gt; a[0] &gt;&gt; a[1] &gt;&gt; a[2];
+
+        string s = "PRS";
+
+        int total = a[0] + a[1] + a[2];
+        for(int i = 0; i &lt; total; i++){
+            cout &lt;&lt; s[max_element(a.begin(), a.end()) - a.begin()];
+        }
+
+        cout &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre></div></div> <div><b>Rate The Problem!</b><div><ul>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>7</span>
+            </i>
+        </a>
+    </span>
+
+
+ Best Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>39</span>
+            </i>
+        </a>
+    </span>
+
+
+ Good Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>14</span>
+            </i>
+        </a>
+    </span>
+
+
+ Okay Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>4</span>
+            </i>
+        </a>
+    </span>
+
+
+ Bad Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>0</span>
+            </i>
+        </a>
+    </span>
+
+
+ Didn't Solve</li> </ul></div></div><h4><a>2278C - Math and Physics</a></h4> <div></div> <div><b>Idea</b><div><p>Let's analyze how the total mass of the array changes during an operation. </p><p>When we choose to operate on an inner core ($1 \lt i \lt k$), its mass $a_i$ is partitioned into two parts $x$ and $y$ ($x, y \ge 1$), which are completely absorbed by the left and right neighbors. Thus, the total mass of the array is perfectly conserved. </p><p>However, if we operate on an edge core ($i = 1$ or $i = k$), one of the split parts falls out of bounds. This means we permanently lose at least $1$ unit of mass to the environment.</p><p>To reduce the array to a single core, we must eventually reach a state with exactly $2$ cores. To merge them, we are forced to operate on one of them. Since both are edge cores at that point, it is strictly impossible to avoid losing at least $1$ unit of mass. Therefore, the theoretical maximum final mass is bounded by $\sum_{i=1}^n a_i - 1$.</p><p>Now, can we always achieve this upper bound? Let's classify the initial state into three cases:</p><p><strong>Case 1: All initial elements are $1$.</strong> The operation strictly requires an element to be $\ge 2$. No moves can be made, so it is impossible to reduce the array. In this case, we print $-1$.</p><p><strong>Case 2: There exists at least one inner element $a_i \ge 2$ ($1 \lt i \lt n$).</strong> We can choose this inner core for our first operation. Because $x \ge 1$ and $y \ge 1$, we pass at least $1$ unit of mass to both its left and right neighbors. Since every core initially has a mass of at least $1$, these neighbors will now have a mass of at least $2$. </p><p>This means we can continue expanding outwards, exclusively operating on inner cores. We can reduce the entire array down to $2$ elements without ever losing mass to the environment. The only mass lost is the unavoidable $1$ unit at the very end. The answer is exactly $\sum_{i=1}^n a_i - 1$.</p><p><strong>Case 3: All inner elements are $1$, but an edge element is $\ge 2$ (or $n = 2$).</strong> Because there are no valid inner cores to start with, we are forced to operate on an edge core. To minimize our losses, we split it into $1$ (which is lost to the void) and $a_i - 1$ (which is added to the adjacent inner $1$). That inner core now has a mass of $a_i \ge 2$ and effectively becomes the new edge of the remaining array. To clear out all $n-2$ inner $1$s, we must repeat this "rolling" process, paying a toll of exactly $1$ unit of mass for every inner element we consume. In total, we lose $n-2$ mass to clear the inner elements, plus the $1$ mass lost during the final merge. The total mass lost is $n-1$. The final mass is $\sum_{i=1}^n a_i - (n - 1) = a_1 + a_n - 1$.</p><p>Time Complexity: $\mathcal{O}(n)$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main(){
+
+    int t;
+    cin &gt;&gt; t;
+
+    while(t--){
+        int n;
+        cin &gt;&gt; n;
+
+        vector&lt;int&gt; a(n);
+        for(auto&amp; z : a) cin &gt;&gt; z;
+
+        int sum = accumulate(a.begin(), a.end(), 0);
+        if(sum == n) cout &lt;&lt; -1 &lt;&lt; '\n';
+        else if(sum == n - 2 + a[0] + a[n - 1]) cout &lt;&lt; a[0] + a[n - 1] - 1 &lt;&lt; '\n';
+        else cout &lt;&lt; sum - 1 &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre></div></div> <div><b>Rate The Problem!</b><div><ul>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>9</span>
+            </i>
+        </a>
+    </span>
+
+
+ Best Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>37</span>
+            </i>
+        </a>
+    </span>
+
+
+ Good Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>6</span>
+            </i>
+        </a>
+    </span>
+
+
+ Okay Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>4</span>
+            </i>
+        </a>
+    </span>
+
+
+ Bad Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>4</span>
+            </i>
+        </a>
+    </span>
+
+
+ Didn't Solve</li> </ul></div></div><h4><a>2278D - Lock and Unlock</a></h4> <div></div> <div><b>Idea</b><div><p>Let $b_1 \le b_2 \le \dots \le b_n$ be the sorted version of the initial array $a$. To make all elements equal, our goal is to reduce the gap $b_{i+1} - b_i$ to zero for all $1 \le i \lt n$.</p><p>To close the gap between $b_i$ and $b_{i+1}$ by $1$ unit, they must move closer relative to each other. Suppose we decide to increase $b_i$. If we do not also increase all elements to its left ($b_1 \dots b_{i-1}$), we will successfully close the gap on the right, but we will simultaneously widen the gaps within the left group. Therefore, to guarantee we never undo our progress or create new gaps, any time we shift elements to close a specific gap $b_{i+1} - b_i$, we must shift the <em>entire</em> group of elements on one side of that gap as a single rigid block.</p><p>Now, to reduce $b_{i+1} - b_i$ by $1$ unit, we only have two optimal choices:</p> <ol>   <li><strong>Lock the prefix</strong> $b_1 \dots b_i$ (incurring a cost of $i$) and decrease the entire suffix $b_{i+1} \dots b_n$.</li>   <li><strong>Lock the suffix</strong> $b_{i+1} \dots b_n$ (incurring a cost of $n-i$) and increase the entire prefix $b_1 \dots b_i$.</li> </ol><p>Since these choices are independent for every gap, we can greedily take the cheaper option. The minimum cost to close the gap $b_{i+1} - b_i$ by $1$ unit is exactly $\min(i, n-i)$. Summing this over all gaps in the array, the minimum possible total cost is exactly: </p><div></div> <center>$ \sum_{i=1}^{n-1} (b_{i+1} - b_i) \cdot \min(i, n-i) $</center><p>To find the minimum number of operations needed, note that in any single operation, an element's value changes by $+1, -1$, or $0$. Therefore, the absolute maximum distance in the array, which is initially $b_n - b_1$, can decrease by at most $1$ in a single operation. To make all elements equal, this distance must be reduced to $0$. Thus, we strictly need at least $b_n - b_1$ operations.</p><p>Observe that in any operation, we are either increasing some prefix by $1$ or decreasing some suffix by $1$. In any case, the value of $b_n - b_1$ decreases by $1$. This guarantees that the maximum span shrinks in every operation, achieving the minimum cost in exactly $b_n - b_1$ operations.</p><p>Time Complexity: $\mathcal{O}(n \log n)$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main(){
+
+    int t;
+    cin &gt;&gt; t;
+
+    while(t--){
+        int n;
+        cin &gt;&gt; n;
+
+        vector&lt;int&gt; a(n);
+        for(auto&amp; z : a) cin &gt;&gt; z;
+
+        sort(a.begin(), a.end());
+        
+        long long cost = 0;
+        for(int i = 0; i &lt; n - 1; i++){
+            cost += 1ll * (a[i + 1] - a[i]) * min(i + 1, n - i - 1);
+        }
+
+        cout &lt;&lt; cost &lt;&lt; ' ' &lt;&lt; a[n - 1] - a[0] &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre></div></div> <div><b>Rate The Problem!</b><div><ul>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>12</span>
+            </i>
+        </a>
+    </span>
+
+
+ Best Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>33</span>
+            </i>
+        </a>
+    </span>
+
+
+ Good Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>5</span>
+            </i>
+        </a>
+    </span>
+
+
+ Okay Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>11</span>
+            </i>
+        </a>
+    </span>
+
+
+ Bad Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>2</span>
+            </i>
+        </a>
+    </span>
+
+
+ Didn't Solve</li> </ul></div></div><h4><a>2278E - Swap and Negate</a></h4> <div></div> <div><b>Idea</b><div><p>Let's define a new array $b$ such that $b_i = (-1)^{i-1} a_i$. </p><p>Now, let's take a look at how the given operation affects this new array $b$. If we apply the operation at index $i$, the new values in $a$ become $a'_i = -a_{i+1}$ and $a'_{i+1} = -a_i$. Observe the corresponding elements in $b$: </p><div></div> <center>$b'_{i+1} = (-1)^i a'_{i+1} = (-1)^i (-a_i) = (-1)^{i-1} a_i = b_i$</center> <div></div> <center>$b'_i = (-1)^{i-1} a'_i = (-1)^{i-1} (-a_{i+1}) = (-1)^i a_{i+1} = b_{i+1}$</center><p>Surprisingly, the operation on $a$ translates to exactly <strong>swapping adjacent elements</strong> in $b$!</p><p>Since we can swap adjacent elements any number of times, we can rearrange $b$ into any permutation we want. This is the core idea of the problem. All that's left is just some math. Now, let's express the sum of the array $a$ in terms of $b$: </p><div></div> <center>$ \sum_{i=1}^n a_i = b_1 - b_2 + b_3 - b_4 + \dots $</center><p>To maximize this total sum, we greedily place the smallest $\lfloor \frac{n}{2} \rfloor$ elements of the array $b$ at even indices and the largest $\lceil \frac{n}{2} \rceil$ elements at odd indices. The resulting alternating sum of the array $b$ is the required answer.</p><p>Time Complexity: $\mathcal{O}(n \log n)$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main(){
+
+    int t;
+    cin &gt;&gt; t;
+
+    while(t--){
+        int n;
+        cin &gt;&gt; n;
+
+        vector&lt;int&gt; a(n);
+        for(auto&amp; z : a) cin &gt;&gt; z;
+
+        vector&lt;int&gt; b = a;
+        for(int i = 1; i &lt; n; i += 2) b[i] = -b[i];
+
+        sort(b.begin(), b.end());
+
+        int i = 0;
+        long long ans = 0;
+        for(; i &lt; n / 2; i++) ans -= b[i];
+        for(; i &lt; n; i++) ans += b[i];
+
+        cout &lt;&lt; ans &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre></div></div> <div><b>Rate The Problem!</b><div><ul>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>21</span>
+            </i>
+        </a>
+    </span>
+
+
+ Best Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>15</span>
+            </i>
+        </a>
+    </span>
+
+
+ Good Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>5</span>
+            </i>
+        </a>
+    </span>
+
+
+ Okay Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>16</span>
+            </i>
+        </a>
+    </span>
+
+
+ Bad Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>10</span>
+            </i>
+        </a>
+    </span>
+
+
+ Didn't Solve</li> </ul></div></div><h4><a>2278F - Modulo and Counting</a></h4> <div></div> <div><b>Idea</b><div><p>For any two positive integers $x \ge y$, we can write $x \bmod y = x - k \cdot y$, where $k = \lfloor \frac{x}{y} \rfloor \ge 1$. </p><p>Let $k_i = \lfloor \frac{a_i}{a_{i+1}} \rfloor$. Since the array is non-increasing ($a_i \ge a_{i+1}$), we are guaranteed that $k_i \ge 1$. We can rewrite the modulo sum condition as: </p><div></div> <center>$ \sum_{i=1}^{n-1} (a_i \bmod a_{i+1}) = \sum_{i=1}^{n-1} (a_i - k_i \cdot a_{i+1}) = m $</center><p>Upon rearranging, we get: </p><div></div> <center>$ \sum_{i=1}^{n-1} (k_i - 1)a_{i+1} = a_1 - a_n - m $</center><p>Let's bound the right-hand side. We are given $a_1 \le m+2$ and $a_n \ge 1$. Thus, the maximum possible value for $a_1 - a_n - m$ is $(m+2) - 1 - m = 1$. Because $k_i \ge 1$ and $a_{i+1} \ge 1$, every term in the summation on the left is non-negative. This strictly bounds the sum to be either exactly $0$ or exactly $1$. Observe that this also imposes the additional constraints $a_n \le 2$ and $a_1 \ge m + 1$.</p><p>Now, if $a_n = 2$, we must have $a_1 = m + 2$. Note that this forces every $k_i$ to be exactly equal to $1$. So, we must have $a_{i+1} \le a_i \lt 2a_{i+1}$.</p><p>If $a_n = 1$, consider the exact step where the sequence drops to $1$ from some value $x \ge 2$. For this specific step, $a_j = x$ and $a_{j+1} = 1$. The quotient is $k_j = \lfloor \frac{x}{1} \rfloor = x$. See that if $x \ge 3$, the left-hand side is at least $2$, and this is not allowed. This forces the constraint $x \le 2$. Thus, we must have $x = 2$. This proves that if the sequence drops to $1$, it must drop exactly from the value $2$. This makes the left-hand side at least $1$, and consequently, the right-hand side of our equation must be exactly $1$, implying $a_1 = m + 2$. Similar to the previous case, every $k_i$ ($i \lt j$) is forced to be exactly equal to $1$. So, we must have $a_{i+1} \le a_i \lt 2a_{i+1}$.</p><p>Generalizing things, an array $a$ is good if and only if it satisfies all of the following conditions:</p> <ul>   <li>$a_1 = m + 2$;</li>   <li>$a_j = 2$ for some index $j \in [2, n]$;</li>   <li>$a_k = 1$ for all $j + 1 \le k \le n$;</li>   <li>$a_{i+1} \le a_i \lt 2a_{i+1}$ for all $1 \le i \lt j$.</li> </ul><p>To count the number of good arrays, we use 2D DP. Let $\text{dp}[i][v]$ ($1 \le i \le n$; $2 \le v \le m + 2$) denote the number of valid prefixes of length $i$ with an additional constraint $a_i = v$. The base case would be $\text{dp}[1][m+2] = 1$ and $\text{dp}[1][x] = 0$ for all $x \neq m + 2$. The transition is straightforward: </p><div></div> <center>$ \text{dp}[i][v] = \sum_{x=v}^{2v-1} \text{dp}[i-1][x] $</center><p>Any valid sequence that safely hits $2$ at length $i$ will just be padded with $1$s for the remaining $n-i$ elements. This padding is unique and deterministic. Therefore, to find the total number of good arrays of length $n$, we simply sum the number of ways to reach the value $2$ at any valid length $i$: </p><div></div> <center>$ \text{Total Good Arrays} = \sum_{i=2}^n \text{dp}[i][2] $</center><p>This DP has $\mathcal{O}(nm)$ states, and each transition requires a contiguous range sum of the previous row. By maintaining a prefix sum of the DP table, we can compute each state in constant time, yielding an optimal solution in $\mathcal{O}(nm)$ time and space. It is useful to note that one can also optimize the space complexity to $\mathcal{O}(m)$ (refer to the implementation below).</p><p>Time Complexity: $\mathcal{O}(nm)$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+ 
+#define ll long long
+const ll mod = 998'244'353;
+ 
+int main(){
+ 
+    int t;
+    cin &gt;&gt; t;
+ 
+    while(t--){
+        int n, m;
+        cin &gt;&gt; n &gt;&gt; m;
+ 
+        vector&lt;ll&gt; dp(m + 3, 0);
+        dp[m + 2] = 1;
+ 
+        ll ans = 0;
+ 
+        for(int i = 1; i &lt; n; i++){
+             
+            ll sum = (dp[2] + dp[3]) % mod;
+            int left = 2, right = 3;
+ 
+            for(int j = 2; j &lt; m + 3; j++){
+ 
+                ll temp = sum;
+ 
+                sum += (mod - dp[left]);
+                left++;
+
+                right++;
+                if(right &lt; m + 3) sum += dp[right];
+                right++;
+                if(right &lt; m + 3) sum += dp[right];
+ 
+                sum %= mod;
+                dp[j] = temp;
+            }
+ 
+            ans += dp[2];
+            ans %= mod;
+        }
+ 
+        cout &lt;&lt; ans &lt;&lt; '\n';
+    }
+ 
+    return 0;
+}
+</code></pre></div></div> <div><b>Rate The Problem!</b><div><ul>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>17</span>
+            </i>
+        </a>
+    </span>
+
+
+ Best Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>0</span>
+            </i>
+        </a>
+    </span>
+
+
+ Good Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>1</span>
+            </i>
+        </a>
+    </span>
+
+
+ Okay Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>2</span>
+            </i>
+        </a>
+    </span>
+
+
+ Bad Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>8</span>
+            </i>
+        </a>
+    </span>
+
+
+ Didn't Solve</li> </ul></div></div><h4><a>2278G - 0s and 1s</a></h4> <div></div> <div><b>Idea</b><div><p>Observe the behavior of an injected energy pulse. If a node is at state $0$, it becomes $1$ and stops. If it is $1$, it becomes $0$ and sends a pulse to its children. Notice that this is exactly the mechanism of <strong>binary addition</strong>. Flipping from $0 \to 1$ is adding $1$ without a carry. Flipping from $1 \to 0$ and passing a pulse is adding $1$ and generating a carry to the next significant bit.</p><p>Consider a path from the root down to a node $v$ at depth $d$ (0-indexed). The initial states of the nodes on this path form a binary integer $X_v$, where the root represents the least significant bit (LSB) and $v$ represents the $d$-th bit. Because the carry rules are identical, injecting $K$ pulses at the root is mathematically equivalent to computing the sum $X_v + K$ for every path simultaneously. </p><p>The final state of node $v$ after $K$ pulses will simply be the $d$-th bit of the sum $X_v + K$. We require this final state to be exactly $y_v$.</p><p>Since $K$ is a single global integer, we can determine it bit by bit, level by level. Let $k_d$ be the $d$-th bit of $K$. Let $C_v$ be the incoming carry bit that node $v$ receives from its parent. For the root, $C_{\text{root}} = 0$.</p><p>For any node $v$ at depth $d$, the $d$-th bit of the sum $X_v + K$ is calculated as: </p><div></div> <center>$ \text{bit}_d(X_v + K) = x_v \oplus k_d \oplus C_v $</center><p>We need this to equal $y_v$. Rearranging the equation gives us the required $d$-th bit of $K$: </p><div></div> <center>$ k_d = y_v \oplus x_v \oplus C_v $</center><p>This creates a strict constraint: <strong>for a valid $K$ to exist, the required $k_d$ must evaluate to the exact same value for all nodes at depth $d$.</strong> If any two nodes at the same depth yield a different $k_d$, it is impossible to satisfy both simultaneously. We print $-1$ in this case.</p><p>If all nodes at depth $d$ agree on $k_d$, we lock in this bit for $K$. We then compute the outgoing carry that node $v$ will pass to its children for the next depth: </p><div></div> <center>$ C_{\text{child}} = \begin{cases} 1 &amp; \text{if } x_v + k_d + C_v \ge 2, \\ 0 &amp; \text{otherwise}. \end{cases} $</center><p>The final answer is computed by summing $2^d$ for all depths $d$ where $k_d = 1$. Since we process each node exactly once and only do constant-time bitwise operations, the complexity is linear.</p><p>Time Complexity: $\mathcal{O}(n)$.</p></div></div> <div><b>Implementation</b><div><pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+ 
+const int mod = 998'244'353;
+
+const int MX = 200005;
+vector&lt;int&gt; p2(MX, 1);
+void init(){
+    for(int i = 1; i &lt; MX; i++) p2[i] = 2 * p2[i - 1] % mod;
+}
+ 
+int main(){
+
+    init();
+ 
+    int t;
+    cin &gt;&gt; t;
+ 
+    while(t--){
+        int n;
+        cin &gt;&gt; n;
+
+        vector&lt;vector&lt;int&gt;&gt; v(n + 1);
+        for(int i = 1; i &lt; n; i++){
+            int x, y;
+            cin &gt;&gt; x &gt;&gt; y;
+            v[x].push_back(y);
+            v[y].push_back(x);
+        }
+
+        string x, y;
+        cin &gt;&gt; x &gt;&gt; y;
+        x = "." + x;
+        y = "." + y;
+
+        vector&lt;int&gt; dep(n + 1, 0), par(n + 1, 0);
+
+        function&lt;void(int, int)&gt; dfs = [&amp;](int u, int p){
+            for(auto&amp; z : v[u]) if(z != p){
+                par[z] = u;
+                dep[z] = 1 + dep[u];
+                dfs(z, u);
+            }
+        };
+
+        dfs(1, -1);
+
+        vector&lt;int&gt; carry(n + 1, 0);
+        vector&lt;vector&lt;int&gt;&gt; nodes(n);
+        for(int i = 1; i &lt;= n; i++) nodes[dep[i]].push_back(i);
+
+        int ans = 0;
+        bool is = 1;
+        for(int i = 0; i &lt; n &amp;&amp; is; i++){
+            bool req[2] = {0, 0};
+            for(auto&amp; z : nodes[i]){
+                int xb = x[z] - '0';
+                int yb = y[z] - '0';
+                int cb = carry[par[z]];
+                int rb = xb ^ yb ^ cb;
+                req[rb] = 1;
+                if(xb + cb + rb &gt; 1) carry[z] = 1;
+            }
+            if(req[0] &amp;&amp; req[1]) is = 0;
+            ans += req[1] * p2[i];
+            ans %= mod;
+        }
+
+        if(!is) ans = -1;
+        cout &lt;&lt; ans &lt;&lt; '\n';
+    }
+ 
+    return 0;
+}
+</code></pre></div></div> <div><b>Rate The Problem!</b><div><ul>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>3</span>
+            </i>
+        </a>
+    </span>
+
+
+ Best Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>1</span>
+            </i>
+        </a>
+    </span>
+
+
+ Good Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>2</span>
+            </i>
+        </a>
+    </span>
+
+
+ Okay Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>0</span>
+            </i>
+        </a>
+    </span>
+
+
+ Bad Problem</li>   <li>
+
+    <span>
+        <a>
+            <i>
+                <span>15</span>
+            </i>
+        </a>
+    </span>
+
+
+ Didn't Solve</li> </ul></div></div>

@@ -17,10 +17,16 @@ app.use(express.json());
 
 app.get("/code", (req, res) => {
   try {
-    const lang = req.query.lang === "cpp" ? "cpp" : "js";
+    const lang = ["cpp", "c"].includes(req.query.lang) ? req.query.lang : "js";
     const singleTest = req.query.singleTest === "1";
 
-    if (lang === "cpp") {
+    if (lang === "c") {
+      let code = fs.readFileSync(path.join(__dirname, "main.c"), "utf-8");
+      if (singleTest) {
+        code = code.replace('  int t = 1;\n  scanf("%d", &t);', "  int t = 1;");
+      }
+      res.type("text/plain").send(code);
+    } else if (lang === "cpp") {
       let code = fs.readFileSync(path.join(__dirname, "main.cpp"), "utf-8");
       if (singleTest) {
         code = code.replace("  int t = 1;\n  cin >> t;", "  int t = 1;");

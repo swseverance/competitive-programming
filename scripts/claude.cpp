@@ -1,56 +1,26 @@
-#include <bits/stdc++.h>
+#include<bits/stdc++.h>
 using namespace std;
 
-static void solve() {
-  long long n, m, v;
-  cin >> n >> m >> v;
+int main(){
+    int t;
+    scanf("%d", &t);
 
-  long long k = n - 2;              // size of the "big" side
-  long long minEdges = n - 1;       // spanning tree lower bound
-  long long maxExtra = k * (k - 1) / 2;
+    while(t--){
+        int n;
+        scanf("%d", &n);
 
-  if (m < minEdges || m > minEdges + maxExtra) {
-    cout << "-1\n";
-    return;
-  }
+        vector<long long> a(n);
+        for(auto& z : a) scanf("%lld", &z);
 
-  long long a = (v != 1) ? 1 : 2;   // the lone node on the small side
-  vector<long long> B;
-  B.reserve(k);
-  for (long long node = 1; node <= n; ++node) {
-    if (node != v && node != a) B.push_back(node);
-  }
+        sort(a.begin(), a.end());
 
-  vector<pair<long long, long long>> edges;
-  edges.reserve(m);
+        long long cost = 0;
+        for(int i = 0; i < n - 1; i++){
+            cost += (a[i + 1] - a[i]) * min(i + 1, n - i - 1);
+        }
 
-  edges.push_back({v, a});
-  if (k >= 1) edges.push_back({v, B[0]});
-  for (long long i = 1; i < k; ++i) edges.push_back({B[i - 1], B[i]});
-
-  long long extra = m - minEdges;
-
-  for (long long i = 1; i < k && extra > 0; ++i) {
-    edges.push_back({v, B[i]});
-    --extra;
-  }
-
-  for (long long i = 0; i < k && extra > 0; ++i) {
-    for (long long j = i + 2; j < k && extra > 0; ++j) {
-      edges.push_back({B[i], B[j]});
-      --extra;
+        printf("%lld %lld\n", cost, a[n - 1] - a[0]);
     }
-  }
 
-  for (auto& e : edges) cout << e.first << " " << e.second << "\n";
-}
-
-int main() {
-  ios_base::sync_with_stdio(false);
-  cin.tie(nullptr);
-
-  int t = 1;
-  cin >> t;
-  while (t--) solve();
-  return 0;
+    return 0;
 }
