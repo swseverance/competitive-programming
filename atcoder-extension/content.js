@@ -185,7 +185,7 @@ if (/^\/contests\/[^/]+\/tasks\/[^/]+/.test(window.location.pathname)) {
     }
 
     const localBtn = document.createElement("button");
-    localBtn.textContent = "→ local";
+    localBtn.textContent = "Local";
 
     localBtn.addEventListener("click", async () => {
       const { inputs, outputs } = getSampleParts();
@@ -258,6 +258,39 @@ if (/^\/contests\/[^/]+\/tasks\/[^/]+/.test(window.location.pathname)) {
     const cBtn = makeSubmitBtn("C", "c");
 
     btnContainer.append(localBtn, claudeBtn, jsBtn, cppBtn, cBtn);
+    const colors = {
+      "Consolidate Tests": ["#64748b", "#fff"],
+      Local: ["#0f766e", "#fff"],
+      "Send to Claude": ["#d97757", "#fff"],
+      JavaScript: ["#f7df1e", "#1f2328"],
+      "C++": ["#00599c", "#fff"],
+      C: ["#5c6bc0", "#fff"],
+    };
+    for (const btn of btnContainer.children) {
+      const [bg, fg] = colors[btn.textContent];
+      btn.style.setProperty("--bg", bg);
+      btn.style.setProperty("--fg", fg);
+    }
+
+    const style = document.createElement("style");
+    style.textContent = `
+      .__ext-buttons button {
+        min-width: 64px;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 600 12px/1.2 system-ui, sans-serif;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        transition: filter 0.12s, transform 0.12s;
+      }
+      .__ext-buttons button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+      .__ext-buttons button:active { filter: brightness(0.95); transform: none; }
+      .__ext-buttons button:disabled { opacity: 0.45; cursor: default; filter: none; transform: none; }
+    `;
+    document.head.append(style);
     firstInputPart.before(btnContainer);
   }
 }
