@@ -4,42 +4,54 @@
 
 using namespace std;
 
-int ceilDiv(int a, int b) {
-  int q = a / b, r = a % b;
-  if (r != 0 && ((r < 0) == (b < 0)))
-    ++q;
-  return q;
-}
-
 void solve() {
-  int x, y, z;
-  cin >> x >> y >> z;
+  int n;
+  cin >> n;
 
-  int rock = 0;
-  int scissor = 1;
-  int paper = 2;
+  vector<vector<int>> distances(n, vector<int>(n));
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j)
+      cin >> distances[i][j];
 
-  vector<pair<int, int>> pairs = {
-    {x, rock}, {y, scissor}, {z, paper}
-  };
+  int k;
+  cin >> k;
 
-  sort(pairs.begin(), pairs.end());
+  for (int i = 0; i < k; ++i) {
+    int a, b, c;
+    cin >> a >> b >> c;
+    --a;
+    --b;
 
-  int type = pairs[2].second;
+    distances[a][b] = min(distances[a][b], c);
+    distances[b][a] = min(distances[b][a], c);
 
-  char ch;
+    for (int u = 0; u < n; ++u) {
+      // travel from b to a to u
+      int distanceTravelled = c + distances[a][u];
+      // have we found a shorter path from b to u?
+      if (distanceTravelled < distances[b][u]) {
+        distances[b][u] = distanceTravelled;
+        distances[u][b] = distanceTravelled;
+      }
+    }
 
-  if (type == rock) {
-    ch = 'P';
-  } else if (type == scissor) {
-    ch = 'R';
-  } else if (type == paper) {
-    ch = 'S';
+    for (int u = 0; u < n; ++u) {
+      // travel from a to b to u
+      int distanceTravelled = c + distances[b][u];
+      // have we found a shorter path from a to u?
+      if (distanceTravelled < distances[a][u]) {
+        distances[a][u] = distanceTravelled;
+        distances[u][a] = distanceTravelled;
+      }
+    }
+
+    int total = 0;
+    for (int j = 0; j < n; ++j)
+      for (int l = 0; l < n; ++l)
+        total += distances[j][l];
+
+    cout << total / 2 << " \n"[i == k - 1];
   }
-
-  for (int i = 0; i < (x + y + z); ++i)
-    cout << ch;
-  cout << endl;
 }
 
 signed main() {

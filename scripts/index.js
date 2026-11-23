@@ -1,5 +1,38 @@
 const solve = async () => {
-  
+  const n = await getNum();
+  const distances = new Array(n);
+  for (let i = 0; i < n; ++i) distances[i] = await getNums();
+  const k = await getNum();
+  const ans = [];
+  for (let i = 0; i < k; ++i) {
+    let [a, b, c] = await getNums();
+    --a;
+    --b;
+
+    distances[a][b] = min(distances[a][b], c);
+    distances[b][a] = min(distances[b][a], c);
+
+    for (let u = 0; u < n; ++u) {
+      for (let v = 0; v < n; ++v) {
+        const d = min(
+          distances[u][v],
+          distances[u][a] + distances[a][b] + distances[b][v],
+          distances[u][b] + distances[b][a] + distances[a][v]
+        );
+        distances[u][v] = d;
+        distances[v][u] = d;
+      }
+    }
+
+    let total = 0;
+    for (let j = 0; j < n; ++j) {
+      for (let k = 0; k < n; ++k) {
+        total += distances[j][k];
+      }
+    }
+    ans.push(total / 2);
+  }
+  print(ans.join(" "));
 };
 
 class RedBlackNode {
