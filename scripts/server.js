@@ -1,4 +1,5 @@
 const express = require("express");
+const { execSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -33,6 +34,8 @@ app.get("/code", (req, res) => {
       }
       res.type("text/plain").send(code);
     } else {
+      // index.js is generated from index.ts, so rebuild it before sending
+      execSync("npm run -s build", { cwd: path.join(__dirname, ".."), stdio: "pipe" });
       let code = fs.readFileSync(path.join(__dirname, "index.js"), "utf-8");
       if (singleTest) {
         code = code.replace("const t = await getNum();", "const t = 1;");

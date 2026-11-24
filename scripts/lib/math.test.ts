@@ -1,0 +1,325 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  abs,
+  ceil,
+  countDivisibleBy,
+  floor,
+  gcd,
+  getFactors,
+  isBigInt,
+  isPrime,
+  lcm,
+  max,
+  mex,
+  min,
+  permutations,
+  primesUpTo,
+  sumRange
+} from "./math";
+
+describe("isBigInt", () => {
+  it("tells bigint from number", () => {
+    assert.equal(isBigInt(1n), true);
+    assert.equal(isBigInt(1), false);
+    assert.equal(isBigInt("1"), false);
+  });
+});
+
+describe("getFactors", () => {
+  it("lists every divisor in increasing order", () => {
+    assert.deepEqual(getFactors(1), [1]);
+    assert.deepEqual(getFactors(12), [1, 2, 3, 4, 6, 12]);
+    assert.deepEqual(getFactors(97), [1, 97]);
+  });
+
+  it("does not repeat the root of a perfect square", () => {
+    assert.deepEqual(getFactors(36), [1, 2, 3, 4, 6, 9, 12, 18, 36]);
+  });
+
+  it("works for bigint", () => {
+    assert.deepEqual(getFactors(12n), [1n, 2n, 3n, 4n, 6n, 12n]);
+    assert.deepEqual(getFactors(49n), [1n, 7n, 49n]);
+  });
+});
+
+describe("isPrime", () => {
+  it("handles the small cases", () => {
+    assert.deepEqual(
+      [0, 1, 2, 3, 4, 5, 9, 25].map((n) => isPrime(n)),
+      [false, false, true, true, false, true, false, false]
+    );
+  });
+
+  it("handles negative numbers", () => {
+    assert.equal(isPrime(-7), false);
+  });
+
+  it("handles large primes and composites", () => {
+    assert.equal(isPrime(1_000_000_007), true);
+    assert.equal(isPrime(1_000_000_007 * 3), false);
+  });
+
+  it("works for bigint", () => {
+    assert.equal(isPrime(2n), true);
+    assert.equal(isPrime(1_000_000_007n), true);
+    assert.equal(isPrime(1_000_000_007n * 3n), false);
+    assert.equal(isPrime(1_000_003n * 1_000_033n), false);
+  });
+
+  it("agrees with trial division up to 500", () => {
+    for (let n = 0; n <= 500; ++n) {
+      let expected = n >= 2;
+      for (let d = 2; d < n; ++d) if (n % d === 0) expected = false;
+      assert.equal(isPrime(n), expected, `isPrime(${n})`);
+    }
+  });
+});
+
+describe("primesUpTo", () => {
+  it("includes the limit itself when it is prime", () => {
+    assert.deepEqual(primesUpTo(0), []);
+    assert.deepEqual(primesUpTo(1), []);
+    assert.deepEqual(primesUpTo(2), [2]);
+    assert.deepEqual(primesUpTo(30), [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);
+    assert.deepEqual(primesUpTo(29).pop(), 29);
+  });
+
+  it("returns bigints for a bigint limit", () => {
+    assert.deepEqual(primesUpTo(12n), [2n, 3n, 5n, 7n, 11n]);
+  });
+
+  it("finds the right number of primes below 100000", () => {
+    assert.equal(primesUpTo(100_000).length, 9592);
+  });
+});
+
+describe("gcd", () => {
+  it("finds the greatest common divisor", () => {
+    assert.equal(gcd(12, 18), 6);
+    assert.equal(gcd(17, 5), 1);
+    assert.equal(gcd(7, 7), 7);
+  });
+
+  it("treats zero as divisible by everything", () => {
+    assert.equal(gcd(0, 5), 5);
+    assert.equal(gcd(5, 0), 5);
+    assert.equal(gcd(0, 0), 0);
+  });
+
+  it("ignores signs", () => {
+    assert.equal(gcd(-12, 18), 6);
+    assert.equal(gcd(12, -18), 6);
+    assert.equal(gcd(-12, -18), 6);
+  });
+
+  it("works for bigint", () => {
+    assert.equal(gcd(12n, 18n), 6n);
+    assert.equal(gcd(-12n, 18n), 6n);
+    assert.equal(gcd(10n ** 30n, 10n ** 20n), 10n ** 20n);
+  });
+});
+
+describe("lcm", () => {
+  it("finds the least common multiple", () => {
+    assert.equal(lcm(4, 6), 12);
+    assert.equal(lcm(7, 5), 35);
+    assert.equal(lcm(6, 6), 6);
+  });
+
+  it("works for bigint beyond the safe integer range", () => {
+    assert.equal(lcm(4n, 6n), 12n);
+    assert.equal(lcm(10n ** 18n, 10n ** 18n + 1n), 10n ** 18n * (10n ** 18n + 1n));
+  });
+});
+
+describe("floor and ceil", () => {
+  it("divide numbers and round down or up", () => {
+    assert.equal(floor(7, 2), 3);
+    assert.equal(ceil(7, 2), 4);
+    assert.equal(floor(6, 2), 3);
+    assert.equal(ceil(6, 2), 3);
+  });
+
+  it("round toward negative and positive infinity for negative numbers", () => {
+    assert.equal(floor(-7, 2), -4);
+    assert.equal(ceil(-7, 2), -3);
+    assert.equal(floor(7, -2), -4);
+    assert.equal(ceil(7, -2), -3);
+    assert.equal(floor(-7, -2), 3);
+    assert.equal(ceil(-7, -2), 4);
+  });
+
+  it("do the same for bigint, where plain division truncates toward zero", () => {
+    assert.equal(floor(7n, 2n), 3n);
+    assert.equal(ceil(7n, 2n), 4n);
+    assert.equal(floor(-7n, 2n), -4n);
+    assert.equal(ceil(-7n, 2n), -3n);
+    assert.equal(floor(7n, -2n), -4n);
+    assert.equal(ceil(7n, -2n), -3n);
+    assert.equal(floor(-7n, -2n), 3n);
+    assert.equal(ceil(-7n, -2n), 4n);
+  });
+
+  it("leave exact bigint divisions alone", () => {
+    assert.equal(floor(-6n, 2n), -3n);
+    assert.equal(ceil(-6n, 2n), -3n);
+    assert.equal(floor(0n, 5n), 0n);
+    assert.equal(ceil(0n, 5n), 0n);
+  });
+
+  it("stay exact for bigints beyond the safe integer range", () => {
+    assert.equal(floor(10n ** 30n + 1n, 10n ** 15n), 10n ** 15n);
+    assert.equal(ceil(10n ** 30n + 1n, 10n ** 15n), 10n ** 15n + 1n);
+  });
+
+  it("agree between number and bigint for every sign combination", () => {
+    for (let a = -40; a <= 40; ++a) {
+      for (let b = -9; b <= 9; ++b) {
+        if (b === 0) continue;
+        assert.equal(floor(BigInt(a), BigInt(b)), BigInt(Math.floor(a / b)), `floor(${a}n, ${b}n)`);
+        assert.equal(ceil(BigInt(a), BigInt(b)), BigInt(Math.ceil(a / b)), `ceil(${a}n, ${b}n)`);
+      }
+    }
+  });
+});
+
+describe("abs", () => {
+  it("returns the magnitude", () => {
+    assert.equal(abs(5), 5);
+    assert.equal(abs(-5), 5);
+    assert.equal(abs(-5n), 5n);
+    assert.equal(abs(5n), 5n);
+    assert.equal(abs(0n), 0n);
+  });
+
+  it("returns plain 0 for -0", () => {
+    assert.ok(Object.is(abs(-0), 0));
+    assert.ok(Object.is(abs(0), 0));
+  });
+});
+
+describe("min and max", () => {
+  it("pick from any number of arguments", () => {
+    assert.equal(min(3, 1, 2), 1);
+    assert.equal(max(3, 1, 2), 3);
+    assert.equal(min(-1, -5), -5);
+    assert.equal(max(-1, -5), -1);
+  });
+
+  it("return the only argument", () => {
+    assert.equal(min(7), 7);
+    assert.equal(max(7), 7);
+  });
+
+  it("work for bigint and strings", () => {
+    assert.equal(min(3n, 1n, 2n), 1n);
+    assert.equal(max(3n, 1n, 2n), 3n);
+    assert.equal(min("b", "a", "c"), "a");
+    assert.equal(max("b", "a", "c"), "c");
+  });
+
+  it("work with Infinity as a starting value", () => {
+    assert.equal(min(Infinity, 4), 4);
+    assert.equal(max(-Infinity, 4), 4);
+  });
+
+  it("handle more arguments than Math.min can take on the stack", () => {
+    const big = Array.from({ length: 200_000 }, (_, i) => i);
+    assert.equal(min(...big.slice(0, 50_000)), 0);
+    assert.equal(max(...big.slice(0, 50_000)), 49_999);
+  });
+});
+
+describe("mex", () => {
+  it("finds the smallest missing non-negative integer", () => {
+    assert.equal(mex([]), 0);
+    assert.equal(mex([1, 2, 3]), 0);
+    assert.equal(mex([0, 1, 2]), 3);
+    assert.equal(mex([0, 2, 3]), 1);
+  });
+
+  it("ignores duplicates, negatives and values larger than the array", () => {
+    assert.equal(mex([0, 0, 1, 1]), 2);
+    assert.equal(mex([-1, -2, 0]), 1);
+    assert.equal(mex([0, 1, 1_000_000_000]), 2);
+  });
+
+  it("works for bigint", () => {
+    assert.equal(mex([0n, 1n, 3n]), 2n);
+    assert.equal(mex([5n]), 0n);
+  });
+});
+
+describe("countDivisibleBy", () => {
+  it("counts multiples of x in [a, b], ends included", () => {
+    assert.equal(countDivisibleBy(1, 10, 2), 5);
+    assert.equal(countDivisibleBy(2, 10, 2), 5);
+    assert.equal(countDivisibleBy(3, 9, 3), 3);
+    assert.equal(countDivisibleBy(4, 5, 3), 0);
+  });
+
+  it("counts zero as a multiple", () => {
+    assert.equal(countDivisibleBy(0, 0, 7), 1);
+    assert.equal(countDivisibleBy(-3, 3, 3), 3);
+  });
+
+  it("agrees with a brute-force count, including negative ranges, for number and bigint", () => {
+    for (let a = -20; a <= 20; ++a) {
+      for (let b = a; b <= 20; ++b) {
+        for (let x = 1; x <= 6; ++x) {
+          let expected = 0;
+          for (let v = a; v <= b; ++v) if (v % x === 0) ++expected;
+          assert.equal(countDivisibleBy(a, b, x), expected, `countDivisibleBy(${a}, ${b}, ${x})`);
+          assert.equal(countDivisibleBy(BigInt(a), BigInt(b), BigInt(x)), BigInt(expected));
+        }
+      }
+    }
+  });
+});
+
+describe("sumRange", () => {
+  it("sums the integers from start to end, ends included", () => {
+    assert.equal(sumRange(1, 100), 5050);
+    assert.equal(sumRange(5, 5), 5);
+    assert.equal(sumRange(-3, 3), 0);
+    assert.equal(sumRange(-5, -1), -15);
+  });
+
+  it("stays exact for bigint beyond the safe integer range", () => {
+    assert.equal(sumRange(1n, 10n ** 18n), (10n ** 18n * (10n ** 18n + 1n)) / 2n);
+  });
+});
+
+describe("permutations", () => {
+  it("yields every ordering exactly once", () => {
+    const all = [...permutations([1, 2, 3])].map((p) => p.join(""));
+    assert.equal(all.length, 6);
+    assert.deepEqual([...all].sort(), ["123", "132", "213", "231", "312", "321"]);
+  });
+
+  it("yields n! orderings", () => {
+    assert.equal([...permutations([1, 2, 3, 4, 5, 6])].length, 720);
+  });
+
+  it("yields one empty ordering for an empty array", () => {
+    assert.deepEqual([...permutations([])], [[]]);
+  });
+
+  it("yields copies, and leaves the input as it was", () => {
+    const input = ["a", "b", "c"];
+    const all = [...permutations(input)];
+    assert.deepEqual(input, ["a", "b", "c"]);
+    assert.notEqual(all[0], all[1]);
+    assert.notEqual(all[0], input);
+  });
+
+  it("can be stopped early", () => {
+    const seen: number[][] = [];
+    for (const p of permutations([1, 2, 3, 4])) {
+      seen.push(p);
+      if (seen.length === 3) break;
+    }
+    assert.equal(seen.length, 3);
+  });
+});

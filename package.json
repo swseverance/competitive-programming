@@ -1,7 +1,10 @@
 {
   "scripts": {
-    "test": "node scripts/index.js < data/input.txt > data/actual.txt && node scripts/test.js",
-    "debug": "node scripts/index.js < data/input.txt",
+    "build": "esbuild scripts/index.ts --bundle --platform=node --format=cjs --target=node15.8 --legal-comments=inline --log-level=warning | grep -v \"^// scripts/.*\\\\.ts$\" > scripts/index.js",
+    "check": "tsc --noEmit",
+    "test": "npm run -s build && node scripts/index.js < data/input.txt > data/actual.txt && node scripts/test.js",
+    "test:lib": "rm -rf .test-build && esbuild scripts/lib/*.test.ts scripts/lib/*.fixture.ts --bundle --platform=node --format=cjs --sourcemap --outdir=.test-build --log-level=warning && node --enable-source-maps --test \".test-build/*.test.js\"",
+    "debug": "npm run -s build && node scripts/index.js < data/input.txt",
     "start": "node scripts/server.js",
     "build:cpp": "g++ -O2 -std=c++17 -Wall -Wshadow -o scripts/main.out scripts/main.cpp",
     "test:cpp": "npm run build:cpp && ./scripts/main.out < data/input.txt > data/actual.txt && node scripts/test.js",
@@ -18,5 +21,12 @@
     "chalk": "^5.3.0",
     "console-table-printer": "^2.12.1",
     "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.1",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "typescript": "^6.0.3"
   }
 }
