@@ -17,7 +17,7 @@ export const getNums = () => nextLine().then((line) => line.split(/\s+/).map(Num
 
 export const getInts = () => nextLine().then((line) => line.split(/\s+/).map(BigInt));
 
-export const print = (s: unknown) => process.stdout.write(s + "\n");
+export const print = (s: unknown) => void process.stdout.write(s + "\n");
 
 export const run = async (testCase: () => Promise<void> | void) => {
   const t = await getNum();
