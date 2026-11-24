@@ -1,38 +1,28 @@
 const solve = async () => {
   const n = await getNum();
-  const distances = new Array(n);
-  for (let i = 0; i < n; ++i) distances[i] = await getNums();
-  const k = await getNum();
-  const ans = [];
-  for (let i = 0; i < k; ++i) {
-    let [a, b, c] = await getNums();
-    --a;
-    --b;
+  const a = await getNums();
+  let ascending = -1;
+  let descending = -1;
+  for (let i = 1; i < n; ++i) {
+    if (a[i] > a[i - 1]) {
+      ascending = i;
 
-    distances[a][b] = min(distances[a][b], c);
-    distances[b][a] = min(distances[b][a], c);
+      if (descending !== -1) {
+        print(3);
+        print(`${descending} ${descending + 1} ${i + 1}`);
+        return;
+      }
+    } else if (a[i] < a[i - 1]) {
+      descending = i;
 
-    for (let u = 0; u < n; ++u) {
-      for (let v = 0; v < n; ++v) {
-        const d = min(
-          distances[u][v],
-          distances[u][a] + distances[a][b] + distances[b][v],
-          distances[u][b] + distances[b][a] + distances[a][v]
-        );
-        distances[u][v] = d;
-        distances[v][u] = d;
+      if (ascending !== -1) {
+        print(3);
+        print(`${ascending} ${ascending + 1} ${i + 1}`);
+        return;
       }
     }
-
-    let total = 0;
-    for (let j = 0; j < n; ++j) {
-      for (let k = 0; k < n; ++k) {
-        total += distances[j][k];
-      }
-    }
-    ans.push(total / 2);
   }
-  print(ans.join(" "));
+  print(0);
 };
 
 class RedBlackNode {

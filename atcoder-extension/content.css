@@ -1,0 +1,65 @@
+/* Injected into the page by the extension. Everything is prefixed with "cph-"
+   so it cannot collide with the site's own classes, ids or animations. */
+
+@keyframes cph-popup-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes cph-popup-out {
+  to { opacity: 0; }
+}
+
+#cph-popup {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  z-index: 9999;
+  pointer-events: none;
+  animation: cph-popup-in 0.15s ease;
+}
+
+#cph-popup.cph-popup--success { background: #00aa00; }
+#cph-popup.cph-popup--error { background: #ef4444; }
+#cph-popup.cph-popup--leaving { animation: cph-popup-out 0.15s ease forwards; }
+
+/* Each button gets its colours from --cph-bg / --cph-fg, set in content.js. */
+button.cph-btn {
+  min-width: 64px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--cph-bg);
+  color: var(--cph-fg);
+  font: 600 12px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: filter 0.12s;
+}
+
+button.cph-btn:hover { filter: brightness(1.1); }
+button.cph-btn:active { filter: brightness(0.95); }
+button.cph-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+
+/* A button pinned to the top-right corner of its container. */
+.cph-corner-host { position: relative; }
+
+button.cph-btn--corner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 9999;
+}
+
+/* Button row above the first sample on a task page. */
+.cph-buttons {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px 0;
+}

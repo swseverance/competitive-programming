@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <utility>
 
 #define int long long
 
@@ -8,50 +9,50 @@ void solve() {
   int n;
   cin >> n;
 
-  vector<vector<int>> distances(n, vector<int>(n));
+  vector<int> a(n);
   for (int i = 0; i < n; ++i)
-    for (int j = 0; j < n; ++j)
-      cin >> distances[i][j];
+    cin >> a[i];
 
-  int k;
-  cin >> k;
+  multiset<int> leftS;
+  multiset<int> rightS;
+  for (int i = 0; i < n; ++i)
+    rightS.insert(a[i]);
 
-  for (int i = 0; i < k; ++i) {
-    int a, b, c;
-    cin >> a >> b >> c;
-    --a;
-    --b;
+  for (int middle = 0; middle < n; ++middle) {
+    rightS.erase(rightS.find(a[middle]));
 
-    distances[a][b] = min(distances[a][b], c);
-    distances[b][a] = min(distances[b][a], c);
-
-    for (int u = 0; u < n; ++u) {
-      // travel from b to a to u
-      int distanceTravelled = c + distances[a][u];
-      // have we found a shorter path from b to u?
-      if (distanceTravelled < distances[b][u]) {
-        distances[b][u] = distanceTravelled;
-        distances[u][b] = distanceTravelled;
+    if (middle > 0 && middle < n - 1) {
+      int leftMax = *leftS.rbegin();
+      int leftMin = *leftS.begin();
+      int rightMax = *rightS.rbegin();
+      int rightMin = *rightS.begin();
+      if (leftMax > a[middle] && a[middle] < rightMax) {
+        int left = middle - 1;
+        while (left > 0 && a[left] != leftMax)
+          --left;
+        int right = middle + 1;
+        while (right < n && a[right] != rightMax)
+          ++right;
+        cout << 3 << endl;
+        cout << left + 1 << ' ' << middle + 1 << ' ' << right + 1 << endl;
+        return;
+      } else if (leftMin < a[middle] && a[middle] > rightMin) {
+        int left = middle - 1;
+        while (left > 0 && a[left] != leftMin)
+          --left;
+        int right = middle + 1;
+        while (right < n && a[right] != rightMin)
+          ++right;
+        cout << 3 << endl;
+        cout << left + 1 << ' ' << middle + 1 << ' ' << right + 1 << endl;
+        return;
       }
     }
 
-    for (int u = 0; u < n; ++u) {
-      // travel from a to b to u
-      int distanceTravelled = c + distances[b][u];
-      // have we found a shorter path from a to u?
-      if (distanceTravelled < distances[a][u]) {
-        distances[a][u] = distanceTravelled;
-        distances[u][a] = distanceTravelled;
-      }
-    }
-
-    int total = 0;
-    for (int j = 0; j < n; ++j)
-      for (int l = 0; l < n; ++l)
-        total += distances[j][l];
-
-    cout << total / 2 << " \n"[i == k - 1];
+    leftS.insert(a[middle]);
   }
+
+  cout << 0 << endl;
 }
 
 signed main() {

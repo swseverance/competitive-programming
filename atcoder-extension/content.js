@@ -1,42 +1,14 @@
 const SERVER = "http://localhost:27121";
 
-const style = document.createElement("style");
-style.textContent = `
-  @keyframes __popup-in {
-    from { opacity: 0; transform: translateX(-50%) translateY(8px); }
-    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-  }
-  @keyframes __popup-out {
-    to { opacity: 0; }
-  }
-  #__popup {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    color: white;
-    z-index: 9999;
-    pointer-events: none;
-    animation: __popup-in 0.15s ease;
-  }
-  #__popup.success { background: #00aa00; }
-  #__popup.error   { background: #ef4444; }
-`;
-document.head.append(style);
-
 function showPopup(message, isError = false) {
-  document.getElementById("__popup")?.remove();
+  document.getElementById("cph-popup")?.remove();
   const popup = document.createElement("div");
-  popup.id = "__popup";
-  popup.className = isError ? "error" : "success";
+  popup.id = "cph-popup";
+  popup.className = isError ? "cph-popup--error" : "cph-popup--success";
   popup.textContent = message;
   document.body.append(popup);
   setTimeout(() => {
-    popup.style.animation = "__popup-out 0.15s ease forwards";
+    popup.classList.add("cph-popup--leaving");
     setTimeout(() => popup.remove(), 150);
   }, 2000);
 }
@@ -52,7 +24,7 @@ function getCleanHtml(original) {
   if (!original) return null;
   const clone = original.cloneNode(true);
 
-  clone.querySelectorAll(".__ext-buttons").forEach((el) => el.remove());
+  clone.querySelectorAll(".cph-buttons, .cph-btn").forEach((el) => el.remove());
 
   clone.querySelectorAll(".katex-display").forEach((display) => {
     const tex = display.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? "";
@@ -99,21 +71,16 @@ function getSampleParts() {
   return { inputs, outputs };
 }
 
-function addCornerButton(container, label, onClick) {
+function addCornerButton(container, label, onClick, [bg, fg] = ["#d97757", "#fff"]) {
   if (getComputedStyle(container).position === "static") {
-    container.style.position = "relative";
+    container.classList.add("cph-corner-host");
   }
 
   const btn = document.createElement("button");
   btn.textContent = label;
-  btn.className = "__ext-buttons";
-  btn.style.position = "absolute";
-  btn.style.top = "8px";
-  btn.style.right = "8px";
-  btn.style.zIndex = "9999";
-  btn.style.padding = "10px 16px";
-  btn.style.borderRadius = "8px";
-  btn.style.cursor = "pointer";
+  btn.className = "cph-btn cph-btn--corner";
+  btn.style.setProperty("--cph-bg", bg);
+  btn.style.setProperty("--cph-fg", fg);
   btn.addEventListener("click", onClick);
   container.append(btn);
   return btn;
@@ -146,10 +113,7 @@ if (/^\/contests\/[^/]+\/tasks\/[^/]+/.test(window.location.pathname)) {
     const firstInputPart = inputs[0].part;
 
     const btnContainer = document.createElement("div");
-    btnContainer.className = "__ext-buttons";
-    btnContainer.style.display = "flex";
-    btnContainer.style.gap = "8px";
-    btnContainer.style.margin = "0 0 8px 0";
+    btnContainer.className = "cph-buttons";
 
     let singleTest = false;
 
@@ -268,29 +232,11 @@ if (/^\/contests\/[^/]+\/tasks\/[^/]+/.test(window.location.pathname)) {
     };
     for (const btn of btnContainer.children) {
       const [bg, fg] = colors[btn.textContent];
-      btn.style.setProperty("--bg", bg);
-      btn.style.setProperty("--fg", fg);
+      btn.classList.add("cph-btn");
+      btn.style.setProperty("--cph-bg", bg);
+      btn.style.setProperty("--cph-fg", fg);
     }
 
-    const style = document.createElement("style");
-    style.textContent = `
-      .__ext-buttons button {
-        min-width: 64px;
-        padding: 6px 12px;
-        border: 0;
-        border-radius: 6px;
-        background: var(--bg);
-        color: var(--fg);
-        font: 600 12px/1.2 system-ui, sans-serif;
-        cursor: pointer;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-        transition: filter 0.12s, transform 0.12s;
-      }
-      .__ext-buttons button:hover { filter: brightness(1.1); transform: translateY(-1px); }
-      .__ext-buttons button:active { filter: brightness(0.95); transform: none; }
-      .__ext-buttons button:disabled { opacity: 0.45; cursor: default; filter: none; transform: none; }
-    `;
-    document.head.append(style);
     firstInputPart.before(btnContainer);
   }
 }
