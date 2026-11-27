@@ -1,28 +1,19 @@
-import { getNum, getNums, print, run } from "./lib/io";
+import { nonDecreasing } from "./lib/compare";
+import { getNums, print, run } from "./lib/io";
+import { max } from "./lib/math";
 
 run(async () => {
-  const n = await getNum();
+  const [n, k, p] = await getNums();
   const a = await getNums();
-  let ascending = -1;
-  let descending = -1;
-  for (let i = 1; i < n; ++i) {
-    if (a[i] > a[i - 1]) {
-      ascending = i;
-
-      if (descending !== -1) {
-        print(3);
-        print(`${descending} ${descending + 1} ${i + 1}`);
-        return;
-      }
-    } else if (a[i] < a[i - 1]) {
-      descending = i;
-
-      if (ascending !== -1) {
-        print(3);
-        print(`${ascending} ${ascending + 1} ${i + 1}`);
-        return;
-      }
-    }
+  a.sort(nonDecreasing);
+  let ans = 0;
+  for (let i = 0; i < n;) {
+    let j = i + 1;
+    let points = a[i];
+    while (j < n && j - i < k) points += a[j++];
+    if (j - i === k) ans += max(p, points);
+    else ans += points;
+    i = j;
   }
-  print(0);
+  print(ans);
 });
