@@ -20,9 +20,11 @@ function showPopup(message, isError = false) {
 function getProblemInfo() {
   const p = window.location.pathname;
   let m = p.match(/\/problemset\/problem\/(\d+)\/(\w+)/i);
-  if (m) return { contestId: m[1], index: m[2].toUpperCase() };
-  m = p.match(/\/contest\/(\d+)\/problem\/(\w+)/i);
-  if (m) return { contestId: m[1], index: m[2].toUpperCase() };
+  if (m) return { contestId: m[1], index: m[2].toUpperCase(), submitPath: "/problemset/submit" };
+  // During a contest the problem is not in the problemset yet, so it has to be
+  // submitted through the contest's own submit page.
+  m = p.match(/\/(contest|gym)\/(\d+)\/problem\/(\w+)/i);
+  if (m) return { contestId: m[2], index: m[3].toUpperCase(), submitPath: `/${m[1]}/${m[2]}/submit` };
   return null;
 }
 
@@ -103,7 +105,7 @@ function selectLanguage(lang) {
   return false;
 }
 
-if (window.location.pathname === "/problemset/submit") {
+if (/^\/(problemset|(contest|gym)\/\d+)\/submit$/.test(window.location.pathname)) {
   const raw = localStorage.getItem("__ext_submit");
   if (raw) {
     localStorage.removeItem("__ext_submit");
@@ -118,9 +120,11 @@ if (window.location.pathname === "/problemset/submit") {
         showPopup("Server not running", true);
         return;
       }
-      const problemInput = document.querySelector('[name="submittedProblemCode"]');
+      // The problemset page takes a code like "1234A"; a contest page has a dropdown of indexes.
+      const codeInput = document.querySelector('[name="submittedProblemCode"]');
+      const problemInput = codeInput || document.querySelector('[name="submittedProblemIndex"]');
       if (problemInput) {
-        problemInput.value = contestId + index;
+        problemInput.value = codeInput ? contestId + index : index;
         problemInput.dispatchEvent(new Event("input", { bubbles: true }));
         problemInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
@@ -256,7 +260,7 @@ if (window.location.pathname === "/problemset/submit") {
           return;
         }
         localStorage.setItem("__ext_submit", JSON.stringify({ ...info, singleTest, lang }));
-        window.location.href = "/problemset/submit";
+        window.location.href = info.submitPath;
       });
       return btn;
     };
