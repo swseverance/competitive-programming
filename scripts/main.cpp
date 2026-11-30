@@ -4,44 +4,64 @@
 
 using namespace std;
 
-void dfs(int u, map<int, vector<int>> &graph, set<int> &visited) {
-  if (visited.count(u))
-    return;
-
-  visited.insert(u);
-
-  vector<int> children = graph[u];
-
-  for (auto child : children)
-    dfs(child, graph, visited);
-
-  cout << u << " ";
-}
-
 void solve() {
-  int n;
-  cin >> n;
+  int k;
+  cin >> k;
 
-  map<int, vector<int>> graph;
-  for (int i = 0; i < n; ++i) {
-    int from, to;
-    cin >> from >> to;
-    graph[from].push_back(to);
-    graph[to].push_back(from);
-  }
+  string s;
+  cin >> s;
 
-  int start = -1;
-  for (auto it = graph.begin(); it != graph.end(); ++it) {
-    if (it->second.size() == 1) {
-      start = it->first;
+  char max_letter = 'a' + k - 1;
+  for (int i = 0; i < s.size(); ++i) {
+    if (s[i] != '?' && s[i] >= max_letter) {
+      cout << "IMPOSSIBLE" << endl;
+      return;
     }
   }
 
-  set<int> visited;
+  vector<int> have(k, false);
+  for (int i = 0, j = s.size() - 1; i <= j; ++i, --j) {
+    if (s[i] == '?' && s[j] == '?') {
 
-  dfs(start, graph, visited);
+    } else if (s[i] == '?' && s[j] != '?') {
+      s[i] = s[j];
+      have[s[i] - 'a'] = true;
+    } else if (s[i] != '?' && s[j] == '?') {
+      s[j] = s[i];
+      have[s[i] - 'a'] = true;
+    } else if (s[i] != '?' && s[j] != '?') {
+      if (s[i] != s[j]) {
+        cout << "IMPOSSIBLE" << endl;
+        return;
+      }
+      have[s[i] - 'a'] = true;
+    }
+  }
 
-  cout << endl;
+  int j = s.size() / 2;
+  int i = s.size() % 2 ? (j - 1) : j;
+  while (i >= 0 && j < s.size()) {
+    if (s[i] == '?' && s[j] == '?') {
+      char c = 'A';
+      for (int r = k - 1; k >= 0; --i) {
+        if (have[r] == false) {
+          c = 'a' + r;
+          have[r] = true;
+          break;
+        }
+      }
+      if (c != 'A') {
+        s[i] = s[j] = c;
+      }
+    }
+    --i;
+    ++j;
+  }
+  for (int i = 0, j = s.size() - 1; i <= j; ++i, --j) {
+    if (s[i] == '?' && s[j] == '?')
+      s[i] = s[j] = 'a';
+  }
+  cout << s << endl;
 }
 
 signed main() {
