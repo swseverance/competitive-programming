@@ -1,6 +1,10 @@
 const SERVER = "http://localhost:27121";
 
+// Hide the tags. Once the problem is solved (the sidebar's "Last submissions" box lists an
+// accepted submission), leave the rating tag, the one titled "Difficulty", readable.
+const solved = document.querySelector("#sidebar .verdict-accepted") !== null;
 document.querySelectorAll(".tag-box").forEach((tag) => {
+  if (solved && tag.getAttribute("title") === "Difficulty") return;
   tag.textContent = "XXX";
 });
 
