@@ -14,7 +14,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json());
+// The default limit is 100kb, and a full editorial page is larger than that.
+app.use(express.json({ limit: "10mb" }));
 
 app.get("/code", (req, res) => {
   try {

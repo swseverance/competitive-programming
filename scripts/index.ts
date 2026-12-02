@@ -1,29 +1,43 @@
-import { prefixMin, suffixMin } from "./lib/extremes";
+import { nonIncreasing } from "./lib/compare";
 import { getNum, getNums, print, run } from "./lib/io";
-import { min } from "./lib/math";
-import { nextSmaller, previousSmaller } from "./lib/nearest";
+import { modAdd, modPow, setMod } from "./lib/math";
+
+setMod(1_000_000_007);
 
 run(async () => {
   const n = await getNum();
   const a = await getNums();
-  const leftMin = previousSmaller(a);
-  const rightMin = nextSmaller(a);
-  let ans = 0;
-  for (let i = 0; i < n; ++i) {
-    let left = leftMin[i].index;
-    let right = rightMin[i].index;
-
-    const leftMost = i === left + 1;
-    const rightMost = i === right - 1;
-
-    if (leftMost && rightMost) ++ans;
-    else if (leftMost) {
-      ans += right - i;
-    } else if (rightMost) {
-      ans += i - left;
-    } else {
-      ans += 2;
-    }
+  a.sort(nonIncreasing);
+  if (n === 1)
+    return print(a[0]);
+  if (a[0] === a[1])
+    return print(1);
+  let ans = a[0];
+  for (let i = 1; i < n; ++i) {
+    if (i + 1 < n && a[i] === a[i + 1])
+      break;
+    ans = modAdd(ans, modPow(a[i] - 1, i + 1));
   }
+  /**
+   * 4 3 2
+   *
+   * (1/2/3/4) 3 2
+   *
+   * 1 3 2  
+   * 2 3 2
+   * 3 3 2
+   * 4 3 2
+   *
+   * (1/2) (1/2) 2
+   *
+   * 1 1 2
+   * 1 2 2
+   * 2 1 2
+   * 2 2 2
+   *
+   * (1) (1) (1/1)
+   *
+   * 1 1 1
+   */
   print(ans);
 });

@@ -171,3 +171,78 @@ export const permutations = function* <T>(a: T[]): Generator<T[]> {
 
   yield* dfs(0);
 };
+
+// Modular arithmetic. Call setMod once before using any of these.
+// Number versions need a modulus below 2^31. Results are always in [0, modulus).
+
+let modNumber = 0;
+let modBigInt = 0n;
+
+export const setMod = (m: number | bigint) => {
+  modNumber = Number(m);
+  modBigInt = BigInt(m);
+};
+
+const getMod = (a: unknown): any => {
+  if (modNumber === 0) throw new Error("call setMod before using the mod helpers");
+  return isBigInt(a) ? modBigInt : modNumber;
+};
+
+// remainder that is never negative
+export function mod(a: number): number;
+export function mod(a: bigint): bigint;
+export function mod(a: any): any {
+  const m = getMod(a);
+  return ((a % m) + m) % m;
+}
+
+export function modAdd(a: number, b: number): number;
+export function modAdd(a: bigint, b: bigint): bigint;
+export function modAdd(a: any, b: any): any {
+  return mod(mod(a) + mod(b));
+}
+
+export function modSub(a: number, b: number): number;
+export function modSub(a: bigint, b: bigint): bigint;
+export function modSub(a: any, b: any): any {
+  return mod(mod(a) - mod(b));
+}
+
+export function modMul(a: number, b: number): number;
+export function modMul(a: bigint, b: bigint): bigint;
+export function modMul(a: any, b: any): any {
+  const m = getMod(a);
+  a = mod(a);
+  b = mod(b);
+  if (isBigInt(a)) return (a * b) % m;
+
+  // a * b can exceed 2^53, so multiply by b's high and low 16 bits separately
+  return (((a * (b >>> 16)) % m) * 65536 + a * (b & 65535)) % m;
+}
+
+// base^exp for exp >= 0
+export function modPow(base: number, exp: number): number;
+export function modPow(base: bigint, exp: bigint): bigint;
+export function modPow(base: any, exp: any): any {
+  const isBig = isBigInt(base);
+  const zero: any = isBig ? 0n : 0;
+  const one: any = isBig ? 1n : 1;
+  const two: any = isBig ? 2n : 2;
+
+  let result = mod(one);
+  base = mod(base);
+  while (exp > zero) {
+    if (exp % two === one) result = modMul(result, base);
+    base = modMul(base, base);
+    exp = floor(exp, two);
+  }
+  return result;
+}
+
+// modular inverse; the modulus must be prime and a must not be a multiple of it
+export function modInv(a: number): number;
+export function modInv(a: bigint): bigint;
+export function modInv(a: any): any {
+  const two: any = isBigInt(a) ? 2n : 2;
+  return modPow(a, getMod(a) - two);
+}

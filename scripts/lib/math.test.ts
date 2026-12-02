@@ -13,8 +13,15 @@ import {
   max,
   mex,
   min,
+  mod,
+  modAdd,
+  modInv,
+  modMul,
+  modPow,
+  modSub,
   permutations,
   primesUpTo,
+  setMod,
   sumRange
 } from "./math";
 
@@ -321,5 +328,87 @@ describe("permutations", () => {
       if (seen.length === 3) break;
     }
     assert.equal(seen.length, 3);
+  });
+});
+
+describe("modular arithmetic", () => {
+  const M = 1_000_000_007;
+  const big = 1_000_000_006;
+
+  // must run first: no test has called setMod yet
+  it("throws until setMod is called", () => {
+    assert.throws(() => mod(5), /setMod/);
+    assert.throws(() => modAdd(1n, 2n), /setMod/);
+    assert.throws(() => modMul(2, 3), /setMod/);
+    assert.throws(() => modPow(2, 3), /setMod/);
+    assert.throws(() => modInv(3), /setMod/);
+  });
+
+  it("mod is never negative", () => {
+    setMod(M);
+    assert.equal(mod(-1), M - 1);
+    assert.equal(mod(-1n), BigInt(M) - 1n);
+    setMod(5);
+    assert.equal(mod(7), 2);
+    assert.equal(mod(-7n), 3n);
+  });
+
+  it("takes the modulus as a number or a bigint", () => {
+    setMod(7n);
+    assert.equal(modAdd(5, 4), 2);
+    assert.equal(modAdd(5n, 4n), 2n);
+  });
+
+  it("adds and subtracts", () => {
+    setMod(M);
+    assert.equal(modAdd(big, 5), 4);
+    assert.equal(modAdd(BigInt(big), 5n), 4n);
+    assert.equal(modSub(3, 5), M - 2);
+    assert.equal(modSub(3n, 5n), BigInt(M) - 2n);
+    setMod(5);
+    assert.equal(modAdd(4, 4), 3);
+  });
+
+  it("multiplies without losing precision", () => {
+    setMod(M);
+    const expected = Number((BigInt(big) * BigInt(big - 1)) % BigInt(M));
+    assert.equal(modMul(big, big - 1), expected);
+    assert.equal(modMul(BigInt(big), BigInt(big - 1)), BigInt(expected));
+    assert.equal(modMul(-2, 3), M - 6);
+    setMod(2 ** 31 - 1);
+    assert.equal(modMul(2 ** 31 - 2, 2 ** 31 - 3), 2);
+  });
+
+  it("number and bigint versions agree on random inputs", () => {
+    setMod(M);
+    let seed = 12345;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648);
+    for (let i = 0; i < 2000; ++i) {
+      const a = next() % M;
+      const b = next() % M;
+      assert.equal(modMul(a, b), Number((BigInt(a) * BigInt(b)) % BigInt(M)));
+    }
+  });
+
+  it("raises to a power", () => {
+    setMod(M);
+    assert.equal(modPow(2, 10), 1024);
+    assert.equal(modPow(2n, 10n), 1024n);
+    assert.equal(modPow(5, 0), 1);
+    assert.equal(modPow(2, M - 1), 1);
+    assert.equal(modPow(2n, BigInt(M) - 1n), 1n);
+    assert.equal(modPow(999_999_999, 3), Number(999_999_999n ** 3n % BigInt(M)));
+    setMod(13);
+    assert.equal(modPow(3, 200), 9);
+    setMod(1);
+    assert.equal(modPow(5, 0), 0);
+  });
+
+  it("inverts", () => {
+    setMod(M);
+    assert.equal(modMul(modInv(3), 3), 1);
+    assert.equal(modMul(modInv(123456789n), 123456789n), 1n);
+    setMod(7);
+    assert.equal(modInv(3), 5);
   });
 });
