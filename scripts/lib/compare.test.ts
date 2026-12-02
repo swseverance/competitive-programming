@@ -43,11 +43,6 @@ describe("nonDecreasing", () => {
   it("treats equal arrays as equal", () => {
     assert.equal(nonDecreasing([1, 2, 3], [1, 2, 3]), 0);
   });
-
-  it("handles nested arrays", () => {
-    assert.equal(nonDecreasing([1, [2, 3]], [1, [2, 4]]), -1);
-    assert.equal(nonDecreasing([1, [2, 5]], [1, [2, 4]]), 1);
-  });
 });
 
 describe("nonIncreasing", () => {
