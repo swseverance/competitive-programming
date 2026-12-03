@@ -153,7 +153,17 @@ export function sumRange(start: any, end: any): any {
   return ((start + end) * (end - start + one)) / two;
 }
 
-export const permutations = function* <T>(a: T[]): Generator<T[]> {
+// index of the highest set bit (0 is the lowest bit), or -1 for 0; n must not be negative
+export function highestBit(n: number | bigint): number;
+export function highestBit(n: any): number {
+  if (isBigInt(n)) return n === 0n ? -1 : n.toString(2).length - 1;
+
+  // clz32 only sees the low 32 bits, so look at the high half first
+  const hi = Math.floor(n / 2 ** 32);
+  return hi ? 63 - Math.clz32(hi) : 31 - Math.clz32(n);
+}
+
+export const permutations = function*<T>(a: T[]): Generator<T[]> {
   const dfs = function* (i: number): Generator<T[]> {
     if (i === a.length) {
       yield [...a];

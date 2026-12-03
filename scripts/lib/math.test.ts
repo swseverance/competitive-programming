@@ -7,6 +7,7 @@ import {
   floor,
   gcd,
   getFactors,
+  highestBit,
   isBigInt,
   isPrime,
   lcm,
@@ -295,6 +296,43 @@ describe("sumRange", () => {
 
   it("stays exact for bigint beyond the safe integer range", () => {
     assert.equal(sumRange(1n, 10n ** 18n), (10n ** 18n * (10n ** 18n + 1n)) / 2n);
+  });
+});
+
+describe("highestBit", () => {
+  it("finds the index of the highest set bit", () => {
+    assert.equal(highestBit(1), 0);
+    assert.equal(highestBit(5), 2);
+    assert.equal(highestBit(8), 3);
+    assert.equal(highestBit(255), 7);
+  });
+
+  it("returns -1 for zero", () => {
+    assert.equal(highestBit(0), -1);
+    assert.equal(highestBit(0n), -1);
+  });
+
+  it("works past 32 bits, up to the safe integer limit", () => {
+    assert.equal(highestBit(2 ** 31), 31);
+    assert.equal(highestBit(2 ** 32 - 1), 31);
+    assert.equal(highestBit(2 ** 32), 32);
+    assert.equal(highestBit(2 ** 49 - 1), 48);
+    assert.equal(highestBit(Number.MAX_SAFE_INTEGER), 52);
+  });
+
+  it("works for bigint", () => {
+    assert.equal(highestBit(5n), 2);
+    assert.equal(highestBit(2n ** 64n), 64);
+    assert.equal(highestBit(2n ** 100n - 1n), 99);
+  });
+
+  it("is exact on both sides of every power of two", () => {
+    for (let k = 1; k <= 52; ++k) {
+      assert.equal(highestBit(2 ** k), k, `highestBit(2^${k})`);
+      assert.equal(highestBit(2 ** k - 1), k - 1, `highestBit(2^${k} - 1)`);
+      assert.equal(highestBit(2n ** BigInt(k)), k);
+      assert.equal(highestBit(2n ** BigInt(k) - 1n), k - 1);
+    }
   });
 });
 
