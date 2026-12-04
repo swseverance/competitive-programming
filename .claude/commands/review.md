@@ -8,20 +8,29 @@ Your solution is a reference for you. The user does not submit it, so there is n
 
 ## Nothing on screen may give the solution away
 
-The user watches the terminal while this runs, and even a glimpse of code or of one sentence of reasoning spoils the problem for them. The terminal shows the content of every file you write or edit, every shell command and its output, and any text you write between tool calls. Reading a file shows only its name.
+The user watches the terminal while this runs, and even a glimpse of code or of one sentence of reasoning spoils the problem for them. What the terminal shows:
 
-So in the main session you only read files and start one subagent. Do not write or edit files, do not run shell commands, and do not write any text until the one-line output at the end. The subagent does the writing and testing, because its tool calls are not shown in detail.
+- Reading a file: only its name.
+- The Write and Edit tools: the content or the diff. Never use them here.
+- A shell command: its description and at most the first couple of lines of the command and of its output.
+- Any text you write between tool calls: all of it.
+
+So write the solution file only through a shell command (a heredoc), and keep everything visible neutral:
+
+- give every shell command a description that says nothing about the problem, such as "Write reference solution" or "Run sample test";
+- make sure the first lines of the command carry no idea: the heredoc should open with the `#include` lines, and comments about the approach go further down or are left out;
+- to change the solution, rewrite the whole file the same way rather than using Edit;
+- write no text at all until the one-line output at the end.
+
+Do not start a subagent for this: it starts cold and takes much longer.
 
 ## Steps
 
 1. Read `analysis/problem.html`, the problem statement.
 2. Check `analysis/editorial.html`. If it exists, confirm it actually corresponds to the problem in `problem.html` (match contest/problem id or title: the editorial may be stale from a previous problem, or cover several problems in one post). If it matches, read it. If it doesn't match or is missing, ignore it and work from the statement alone.
-3. Start one `general-purpose` subagent to solve the problem. Its description and prompt are visible to the user, so keep them free of any idea about the problem: use the description "Solve loaded problem" and tell it only where the files are and what to do, which is:
-   - read `analysis/problem.html`, and `analysis/editorial.html` if you found that it matches (tell it whether it does);
-   - understand the editorial's approach if there is one, then look for a better one (simpler, faster, or shorter) and implement that if it finds one; otherwise reimplement the editorial's approach in its own code rather than transcribing it;
-   - write the solution in `scripts/claude.cpp` and run `npm run test:claude` against `data/input.txt` / `data/output.txt`, iterating until it passes. For construction-type problems several outputs can be valid, so a mismatch against `data/output.txt` isn't necessarily a bug: it should check its output against the problem's conditions directly;
-   - report back: whether the tests pass, the approach and why it is correct, the key observations, the edge cases, the obvious wrong approaches and why they fail, and how its approach differs from the editorial's.
-4. When it reports back, read `scripts/claude.cpp` and check the report against the statement yourself. You must understand the problem well enough to judge any claim about it, including approaches different from the one implemented. If something in the report looks wrong, send the subagent back with the specific doubt rather than fixing the code yourself.
+3. Solve the problem. Understand the editorial's approach if there is one, then look for a better one (simpler, faster, or shorter) and implement that if you find it. Otherwise reimplement the editorial's approach in your own code rather than transcribing it.
+4. Write the solution to `scripts/claude.cpp` and run `npm run test:claude` against `data/input.txt` / `data/output.txt`. Iterate until it passes. For construction-type problems several outputs can be valid, so a mismatch against `data/output.txt` isn't necessarily a bug: check your output against the problem's conditions directly.
+5. Make sure you understand the problem well enough to judge any claim about it, including approaches different from yours: the key observations, the edge cases, and why the obvious wrong approaches fail.
 
 ## Output
 
