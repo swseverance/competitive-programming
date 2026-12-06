@@ -8,6 +8,15 @@
       "matches": [
         "https://codeforces.com/*"
       ],
+      "js": [
+        "path.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://codeforces.com/*"
+      ],
       "css": [
         "content.css"
       ],

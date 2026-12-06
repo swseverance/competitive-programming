@@ -63,3 +63,35 @@ button.cph-btn--corner {
   gap: 8px;
   margin: 0 0 8px 0;
 }
+
+/* ---- Hide ratings ----
+   Rating numbers, rating changes, kyu/dan titles and contest placements are hidden for
+   every user, so nothing has to work out which username is mine. */
+
+/* Every username and rating number in black. The leading "html" outranks the site's own
+   colour rules, which load after this file. */
+html :is(
+  .user-red, .user-orange, .user-yellow, .user-blue, .user-cyan, .user-green, .user-brown,
+  .user-gray, .user-unrated, .user-admin
+) {
+  color: #000 !important;
+}
+
+/* Crowns and rating badges beside usernames. */
+img[src*="/assets/icon/crown"],
+img[src*="/assets/user/"],
+/* Standings and results of any contest. */
+#vue-standings,
+#vue-results,
+/* Profile: kyu/dan title, and the "Contest Status" column with rating and graph. */
+html[data-cph-path^="/users/"] .col-md-3 > h3 > b:first-child,
+html[data-cph-path^="/users/"] .col-md-3 > h3 > b:first-child + br,
+html[data-cph-path^="/users/"] .col-md-9,
+/* Competition history: Rank, Performance, New Rating, Diff and the share link. */
+#history :is(th, td):nth-child(n + 4),
+/* Shared contest result (/users/<name>/history/share/<contest>). */
+html[data-cph-path*="/history/share/"] .panel,
+/* Global ranking. */
+html[data-cph-path^="/ranking"] .table-responsive {
+  display: none !important;
+}

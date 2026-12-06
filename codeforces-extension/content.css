@@ -69,3 +69,32 @@ button.cph-btn--corner {
   gap: 8px;
   margin-left: auto;
 }
+
+/* ---- Hide ratings ----
+   Rating numbers, rating changes, rank titles and contest placements are hidden for every
+   user, so nothing has to work out which handle is mine. */
+
+/* Every handle and rating number in black. The leading "html" outranks the site's own
+   colour rules, which load after this file. */
+html :is(
+  .user-gray, .user-green, .user-cyan, .user-blue, .user-violet, .user-orange, .user-red,
+  .user-legendary, .user-black, .user-admin, .legendary-user-first-letter
+) {
+  color: #000 !important;
+}
+
+/* Sidebar box with my handle: the "Rating:" line. */
+.personal-sidebar .propertyLinks li:has([class*="user-"]),
+/* Profile: rank title, "Contest rating" line and rating graph. */
+.userbox .user-rank,
+.userbox .info li:has(> [class*="user-"]),
+.roundbox:has(> #usersRatingGraphPlaceholder),
+/* Contest history (/contests/with/<handle>): Rank, Rating change, New rating, new title. */
+.user-contests-table :is(th, td):nth-child(4),
+.user-contests-table :is(th, td):nth-child(n + 6),
+/* Standings of any contest. */
+.datatable:has(table.standings),
+/* Rated lists (/ratings...) and a contest's rating changes (/contest/<id>/ratings). */
+html[data-cph-path*="/ratings"] #pageContent .datatable {
+  display: none !important;
+}
