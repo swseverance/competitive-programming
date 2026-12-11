@@ -1,50 +1,53 @@
 #include <bits/stdc++.h>
-#include <set>
 
 #define int long long
 
 using namespace std;
 
 void solve() {
-  int n;
-  cin >> n;
+  int n, x;
+  cin >> n >> x;
 
-  vector<vector<int>> graph(n + 1);
-  for (int i = 0; i < n - 1; ++i) {
-    int from, to;
-    cin >> from >> to;
-    graph[from].push_back(to);
-    graph[to].push_back(from);
+  vector<int> a(n);
+  for (int i = 0; i < n; ++i)
+    cin >> a[i];
+
+  string ans = "";
+  for (int i = n - 1; i >= 0; --i) {
+    if (i == n - 1) {
+      // we are looking at the last element. let's make it as large as possible.
+      int addition = a[i] + x;
+      int multiplication = a[i] * x;
+
+      if (addition >= multiplication) {
+        a[i] = addition;
+        ans += '+';
+      } else {
+        a[i] = multiplication;
+        ans += '*';
+      }
+    } else {
+      // the element we are looking at is not the last.
+
+      if (a[i] > a[i + 1]) {
+        // nothing can be done to make this element smaller than the next. we are done
+        cout << -1 << endl;
+        return;
+      }
+
+      int addition = a[i] + x;
+      int multiplication = a[i] * x;
+      if (addition >= multiplication) {
+        a[i] = addition;
+        ans += '+';
+      } else {
+        a[i] = multiplication;
+        ans += '*';
+      }
+    }
   }
 
-  multiset<int> counts;
-  for (int i = 1; i <= n; ++i) {
-    counts.insert(graph[i].size());
-  }
-
-  int ans = 0;
-  for (int u = 1; u <= n; ++u) {
-    // first remove u from the multiset
-    counts.erase(counts.find(graph[u].size()));
-
-    for (int v : graph[u]) {
-      counts.erase(counts.find(graph[v].size()));
-    }
-    for (int v : graph[u]) {
-      counts.insert(graph[v].size() - 1);
-    }
-
-    ans = max(ans, (int)graph[u].size() + *counts.rbegin() - 1);
-
-    for (int v : graph[u]) {
-      counts.erase(counts.find(graph[v].size() - 1));
-    }
-    for (int v : graph[u]) {
-      counts.insert(graph[v].size());
-    }
-
-    counts.insert(graph[u].size());
-  }
+  reverse(ans.begin(), ans.end());
 
   cout << ans << endl;
 }
