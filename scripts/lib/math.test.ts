@@ -7,6 +7,7 @@ import {
   floor,
   gcd,
   getFactors,
+  getPrimeFactors,
   highestBit,
   isBigInt,
   isPrime,
@@ -16,6 +17,8 @@ import {
   min,
   mod,
   modAdd,
+  modDiv,
+  modFactorial,
   modInv,
   modMul,
   modPow,
@@ -31,6 +34,22 @@ describe("isBigInt", () => {
     assert.equal(isBigInt(1n), true);
     assert.equal(isBigInt(1), false);
     assert.equal(isBigInt("1"), false);
+  });
+});
+
+describe("getPrimeFactors", () => {
+  it("lists each prime divisor once, in increasing order", () => {
+    assert.deepEqual(getPrimeFactors(1), []);
+    assert.deepEqual(getPrimeFactors(2), [2]);
+    assert.deepEqual(getPrimeFactors(12), [2, 3]);
+    assert.deepEqual(getPrimeFactors(30), [2, 3, 5]);
+    assert.deepEqual(getPrimeFactors(97), [97]);
+    assert.deepEqual(getPrimeFactors(49), [7]);
+    assert.deepEqual(getPrimeFactors(277200), [2, 3, 5, 7, 11]);
+  });
+
+  it("works for bigint", () => {
+    assert.deepEqual(getPrimeFactors(84n), [2n, 3n, 7n]);
   });
 });
 
@@ -448,5 +467,31 @@ describe("modular arithmetic", () => {
     assert.equal(modMul(modInv(123456789n), 123456789n), 1n);
     setMod(7);
     assert.equal(modInv(3), 5);
+  });
+
+  it("divides", () => {
+    setMod(M);
+    assert.equal(modDiv(6, 3), 2);
+    assert.equal(modDiv(6n, 3n), 2n);
+    assert.equal(modDiv(0, 5), 0);
+    assert.equal(modMul(modDiv(1, 3), 3), 1);
+    assert.equal(modMul(modDiv(123456789, 987654321), 987654321), 123456789);
+    setMod(7);
+    assert.equal(modDiv(1, 3), 5);
+    assert.equal(modDiv(-1, 3), 2);
+  });
+
+  it("takes factorials", () => {
+    setMod(M);
+    assert.equal(modFactorial(0), 1);
+    assert.equal(modFactorial(1), 1);
+    assert.equal(modFactorial(5), 120);
+    assert.equal(modFactorial(5n), 120n);
+    let big = 1n;
+    for (let i = 2n; i <= 20n; ++i) big *= i;
+    assert.equal(modFactorial(20), Number(big % BigInt(M)));
+    setMod(7);
+    assert.equal(modFactorial(6), 6);
+    assert.equal(modFactorial(7), 0);
   });
 });

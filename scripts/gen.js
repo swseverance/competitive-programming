@@ -3,36 +3,29 @@ const path = require("path");
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-const NUM_TESTS = 50;
+const NUM_TESTS = 100;
 
 const inputLines = [NUM_TESTS];
 const outputLines = [];
 
+const solve = (x, y) => {
+  const maximum = x + y;
+  let operations = 0;
+  do {
+    if ((x ^ y) === maximum)
+      break;
+    ++operations;
+    --x;
+    ++y;
+  } while (x > 0);
+  return `${maximum} ${operations}`;
+};
+
 for (let i = 0; i < NUM_TESTS; ++i) {
-  const arr = Array.from(
-    {
-      length: 4
-    },
-    () => randInt(1, 10)
-  );
-
-  const counts = [];
-  for (let j = 0; j < arr.length; ++j) {
-    let count = 0;
-    for (let k = 0; k < j; ++k) {
-      if (arr[k] > arr[j])
-        ++count;
-    }
-    counts.push(count);
-  }
-
-  inputLines.push(4);
-  inputLines.push(`a ${counts[0]}`);
-  inputLines.push(`b ${counts[1]}`);
-  inputLines.push(`c ${counts[2]}`);
-  inputLines.push(`d ${counts[3]}`);
-
-  outputLines.push('something');
+  const x = randInt(0, 1000);
+  const y = randInt(0, 1000);
+  inputLines.push(`${x} ${y}`);
+  outputLines.push(solve(x, y));
 }
 
 fs.writeFileSync(

@@ -29,7 +29,7 @@ Do not start a subagent for this: it starts cold and takes much longer.
 1. Read `analysis/problem.html`, the problem statement.
 2. Check `analysis/editorial.html`. If it exists, confirm it actually corresponds to the problem in `problem.html` (match contest/problem id or title: the editorial may be stale from a previous problem, or cover several problems in one post). If it matches, read it. If it doesn't match or is missing, ignore it and work from the statement alone.
 3. Solve the problem. Understand the editorial's approach if there is one, then look for a better one (simpler, faster, or shorter) and implement that if you find it. Otherwise reimplement the editorial's approach in your own code rather than transcribing it.
-4. Write the solution to `scripts/claude.cpp` and run `npm run test:claude` against `data/input.txt` / `data/output.txt`. Iterate until it passes. For construction-type problems several outputs can be valid, so a mismatch against `data/output.txt` isn't necessarily a bug: check your output against the problem's conditions directly.
+4. Write the solution to `scripts/claude.cpp` and run `npm run test:claude` against `data/input.txt` / `data/output.txt`. Read input with `cin` (after `ios_base::sync_with_stdio(false); cin.tie(nullptr);`), not `scanf` or a hand-written reader. Iterate until it passes. For construction-type problems several outputs can be valid, so a mismatch against `data/output.txt` isn't necessarily a bug: check your output against the problem's conditions directly.
 5. Make sure you understand the problem well enough to judge any claim about it, including approaches different from yours: the key observations, the edge cases, and why the obvious wrong approaches fail.
 
 ## Output

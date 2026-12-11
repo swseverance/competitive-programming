@@ -20,6 +20,22 @@ export function getFactors(n: any): any {
   return factors.sort(nonDecreasing);
 }
 
+// distinct primes dividing n, in increasing order
+export function getPrimeFactors(n: number): number[];
+export function getPrimeFactors(n: bigint): bigint[];
+export function getPrimeFactors(n: any): any {
+  const zero = isBigInt(n) ? 0n : 0;
+  const one = isBigInt(n) ? 1n : 1;
+  const primes = [];
+  for (let p: any = one + one; p * p <= n; ++p) {
+    if (n % p !== zero) continue;
+    primes.push(p);
+    while (n % p === zero) n /= p;
+  }
+  if (n > one) primes.push(n);
+  return primes;
+}
+
 export function isPrime(n: number | bigint): boolean;
 export function isPrime(n: any): boolean {
   const zero: any = isBigInt(n) ? 0n : 0;
@@ -255,4 +271,21 @@ export function modInv(a: bigint): bigint;
 export function modInv(a: any): any {
   const two: any = isBigInt(a) ? 2n : 2;
   return modPow(a, getMod(a) - two);
+}
+
+// a / b under the modulus; the modulus must be prime and b must not be a multiple of it
+export function modDiv(a: number, b: number): number;
+export function modDiv(a: bigint, b: bigint): bigint;
+export function modDiv(a: any, b: any): any {
+  return modMul(a, modInv(b));
+}
+
+// n! under the modulus, for n >= 0
+export function modFactorial(n: number): number;
+export function modFactorial(n: bigint): bigint;
+export function modFactorial(n: any): any {
+  const one: any = isBigInt(n) ? 1n : 1;
+  let result = mod(one);
+  for (let i: any = one + one; i <= n; ++i) result = modMul(result, i);
+  return result;
 }
