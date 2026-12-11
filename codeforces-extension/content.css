@@ -74,28 +74,20 @@ button.cph-btn--corner {
    Rating numbers, rating changes, rank titles and contest placements are hidden for every
    user, so nothing has to work out which handle is mine. */
 
-/* Every handle and rating number in one colour. The leading "html" outranks the site's own
+/* Every handle and rating number in black. The leading "html" outranks the site's own
    colour rules, which load after this file. */
 html :is(
   .user-gray, .user-green, .user-cyan, .user-blue, .user-violet, .user-orange, .user-red,
   .user-legendary, .user-black, .user-admin, .legendary-user-first-letter
 ) {
-  color: #4f46e5 !important;
+  color: #000 !important;
 }
 
-/* A legendary grandmaster's first letter is blackened by the site through ::first-letter;
-   give it the handle's colour. */
-html .rated-user.user-legendary::first-letter {
-  color: inherit !important;
-}
-
-/* Sidebar box with my handle: the "Rating:" and "Contribution:" lines. */
-.personal-sidebar .propertyLinks,
-/* Profile: rank title, "Contest rating" line, the "Contribution" line that follows it, and
-   the rating graph. */
+/* Sidebar box with my handle: the "Rating:" line. */
+.personal-sidebar .propertyLinks li:has([class*="user-"]),
+/* Profile: rank title, "Contest rating" line and rating graph. */
 .userbox .user-rank,
 .userbox .info li:has(> [class*="user-"]),
-.userbox .info li:has(> [class*="user-"]) + li,
 .roundbox:has(> #usersRatingGraphPlaceholder),
 /* Contest history (/contests/with/<handle>): Rank, Rating change, New rating, new title. */
 .user-contests-table :is(th, td):nth-child(4),
