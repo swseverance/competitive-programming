@@ -8,9 +8,6 @@ document.querySelectorAll(".tag-box").forEach((tag) => {
   tag.textContent = "XXX";
 });
 
-// A handle's tooltip names its rank ("Expert so-and-so"); content.css hides the colour.
-document.querySelectorAll(".rated-user[title]").forEach((a) => a.removeAttribute("title"));
-
 function showPopup(message, isError = false) {
   document.getElementById("cph-popup")?.remove();
   const popup = document.createElement("div");

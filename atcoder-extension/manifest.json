@@ -8,15 +8,6 @@
       "matches": [
         "https://atcoder.jp/*"
       ],
-      "js": [
-        "path.js"
-      ],
-      "run_at": "document_start"
-    },
-    {
-      "matches": [
-        "https://atcoder.jp/*"
-      ],
       "css": [
         "content.css"
       ],
